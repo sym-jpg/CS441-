@@ -3,3 +3,4 @@
 /data/splits/*.csv -text whitespace=cr-at-eol
 /data/splits/*.json -text whitespace=cr-at-eol
 /data/provenance/anipro/** -text whitespace=cr-at-eol
+/results/** -text whitespace=cr-at-eol

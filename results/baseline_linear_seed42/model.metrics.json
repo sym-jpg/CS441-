@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "smoke_test": false,
+    "image_size": 64,
+    "seed": 42,
+    "components": 100,
+    "kernel": "linear",
+    "C": 1.0,
+    "gamma": "scale",
+    "train_count": 800,
+    "validation_count": 200,
+    "manifest_sha256": "1c5b346917906b0e85d2ada8de7290ba64707a9dab09e22eb2cdc879d36c5da5",
+    "split_sha256": "1561bc694fda15cec1269e780bf3de4f29b2880fb036ed6bab4fad055919b76f",
+    "python": "3.12.10",
+    "sklearn": "1.9.1",
+    "dependencies": {
+      "numpy": "2.5.5",
+      "Pillow": "12.3.0",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "joblib": "1.6.0"
+    },
+    "started_at_utc": "2026-11-23T18:56:10.326535+00:00",
+    "manifest_path": "data/manifests/dataset.csv",
+    "split_path": "data/splits/official_seed42.csv",
+    "split_status": "official",
+    "pca_solver": "randomized",
+    "pca_whiten": false,
+    "positive_label": 1,
+    "decision_threshold": 0.0,
+    "preprocessing": "EXIF orientation; alpha on white; RGB; stretch 64x64 Lanczos; float32 /255"
+  },
+  "metrics": {
+    "accuracy": 0.485,
+    "balanced_accuracy": 0.485,
+    "precision": 0.48484848484848486,
+    "recall": 0.48,
+    "f1": 0.4824120603015075,
+    "human_fpr": 0.51,
+    "roc_auc": 0.48950000000000005,
+    "confusion_matrix": [
+      [
+        49,
+        51
+      ],
+      [
+        52,
+        48
+      ]
+    ],
+    "confusion_matrix_order": [
+      "Human",
+      "AI"
+    ],
+    "ai_subtypes": {
+      "inpainting": {
+        "count": 50,
+        "recall": 0.36
+      },
+      "text2image": {
+        "count": 50,
+        "recall": 0.6
+      }
+    }
+  },
+  "runtime": {
+    "integrity_checks_seconds": 6.8218161999830045,
+    "training_preprocessing_seconds": 43.72703599999659,
+    "fit_seconds": 2.3087040999671444,
+    "validation_preprocessing_seconds": 11.412574399961159,
+    "prediction_and_metrics_seconds": 0.0969654000364244,
+    "save_artifacts_seconds": 0.008520400035195053,
+    "total_wall_seconds": 64.426755100023
+  },
+  "verification": {
+    "source_id_overlap": [],
+    "train_source_count": 762,
+    "validation_source_count": 196,
+    "all_images_hash_verified": true,
+    "pca_fit_sample_count": 800,
+    "pca_mean_matches_training_features": true,
+    "pca_mean_max_absolute_error": 0.0,
+    "validation_loaded_after_fit": true,
+    "training_features_sha256": "cb19be180b5a97f968247ed6a2b74fdfb22ad4e4535204fb440e08f523832399",
+    "pca_explained_variance_ratio_sum": 0.8049121499061584,
+    "pca_unchanged_after_validation": true
+  }
+}

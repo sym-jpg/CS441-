@@ -1,0 +1,13 @@
+{
+  "source_id_overlap": [],
+  "train_source_count": 762,
+  "validation_source_count": 196,
+  "all_images_hash_verified": true,
+  "pca_fit_sample_count": 800,
+  "pca_mean_matches_training_features": true,
+  "pca_mean_max_absolute_error": 0.0,
+  "validation_loaded_after_fit": true,
+  "training_features_sha256": "cb19be180b5a97f968247ed6a2b74fdfb22ad4e4535204fb440e08f523832399",
+  "pca_explained_variance_ratio_sum": 0.8049121499061584,
+  "pca_unchanged_after_validation": true
+}

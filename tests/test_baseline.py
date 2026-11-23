@@ -46,6 +46,7 @@ class BaselineTests(unittest.TestCase):
         result = evaluate([0, 0, 1, 1], [0, 1, 1, 1], [-1, 0.5, 1, 2],
                           ["real", "real", "inpainting", "text2image"])
         self.assertEqual(result["human_fpr"], 0.5)
+        self.assertEqual(result["balanced_accuracy"], 0.75)
         self.assertEqual(result["confusion_matrix"], [[1, 1], [0, 2]])
         self.assertEqual(result["ai_subtypes"]["inpainting"]["recall"], 1)
         self.assertEqual(result["roc_auc"], 1)
