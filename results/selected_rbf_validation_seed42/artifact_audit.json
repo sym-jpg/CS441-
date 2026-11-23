@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "models_refitted": 2,
+  "train_images_per_model": 800,
+  "validation_images_per_model": 200,
+  "validation_evaluations_per_model": 1,
+  "independent_test_images_accessed": 0,
+  "no_new_tuning": true,
+  "saved_predictions_metrics_recomputed": true,
+  "saved_models_loaded_and_fit_shapes_verified": true,
+  "original_baseline_shared_cv_and_training_cache_hashes_unchanged": true,
+  "model_sha256": {
+    "pixel_rbf": "452e28c20943d9845b2158f353a46d9394bb5e3022abe1d14a0a06eb2232674d",
+    "resnet_rbf": "584bb7276b5fec295cbcee4eb91581d51ac06f78c8f3d92a4b46a27f884cf76d"
+  }
+}

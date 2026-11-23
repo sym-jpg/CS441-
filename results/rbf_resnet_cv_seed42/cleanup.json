@@ -1,0 +1,6 @@
+{
+  "deleted_logical_bytes": 2902933,
+  "preserved_archive_logical_bytes": 38348,
+  "net_recovered_logical_bytes": 2864585,
+  "note": "Net logical file sizes; physical disk free-space changes can differ due to compression and unrelated system activity."
+}

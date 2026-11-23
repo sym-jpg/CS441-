@@ -1,0 +1,28 @@
+{
+  "seed": 42,
+  "n_jobs": 1,
+  "train_count": 800,
+  "folds": 5,
+  "fold_assignments": "results/experiment_archive/linear_cv_seed42/cv_assignments.csv",
+  "fold_assignments_sha256": "b765efb21fc81223d2d02ef0b54ea37aca6d3e87d563b0d3868d714ef7b01114",
+  "manifest_sha256": "1c5b346917906b0e85d2ada8de7290ba64707a9dab09e22eb2cdc879d36c5da5",
+  "official_split_sha256": "1561bc694fda15cec1269e780bf3de4f29b2880fb036ed6bab4fad055919b76f",
+  "pixel_preprocessing": "Unchanged original image_features: 64x64 RGB, EXIF, white alpha, /255",
+  "pixel_scaling": "No new scaler; same pixel normalization and PCA settings as original baseline",
+  "resnet_scaling": "StandardScaler fit separately on each 640-image fold; no PCA",
+  "C_grid": [
+    0.1,
+    1,
+    10
+  ],
+  "gamma_grid": [
+    "scale",
+    0.001,
+    0.01
+  ],
+  "validation_accessed": false,
+  "test_accessed": false,
+  "selection": "Mean CV balanced accuracy; deterministic grid-order tie break",
+  "std_definition": "Population SD over five folds (ddof=0)",
+  "runtime_definition": "Five serial fits/scoring per candidate; feature extraction reported separately"
+}

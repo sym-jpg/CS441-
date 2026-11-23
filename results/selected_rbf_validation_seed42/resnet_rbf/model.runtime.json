@@ -1,0 +1,7 @@
+{
+  "fit_seconds": 0.28717059997143224,
+  "evaluation_seconds": 0.8434936999692582,
+  "training_pixel_preprocessing_seconds": 0,
+  "training_embedding_cache_reused": true,
+  "validation_feature_preparation_seconds": 24.712566800008062
+}

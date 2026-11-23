@@ -1,0 +1,54 @@
+{
+  "status": "historical_summary",
+  "source": "Recorded completed run output in this chat before user-authorized cleanup; not recomputed or retrained",
+  "configuration": {
+    "components": 50,
+    "kernel": "linear",
+    "C": 0.1,
+    "seed": 42,
+    "train_count": 800,
+    "validation_count": 200
+  },
+  "metrics": {
+    "accuracy": 0.51,
+    "balanced_accuracy": 0.51,
+    "precision": 0.5113636363636364,
+    "recall": 0.45,
+    "f1": 0.4787234042553192,
+    "roc_auc": 0.5159,
+    "human_fpr": 0.43,
+    "confusion_matrix": [
+      [
+        57,
+        43
+      ],
+      [
+        55,
+        45
+      ]
+    ],
+    "confusion_matrix_order": [
+      "Human",
+      "AI"
+    ],
+    "ai_subtypes": {
+      "inpainting": {
+        "count": 50,
+        "recall": 0.3
+      },
+      "text2image": {
+        "count": 50,
+        "recall": 0.6
+      }
+    }
+  },
+  "runtime": {
+    "training_preprocessing_seconds": 43.038935799966566,
+    "cv_seconds": 538.979482099996,
+    "refit_seconds": 0.6382395999971777,
+    "validation_preprocessing_seconds": 12.982780100021046,
+    "validation_evaluation_seconds": 0.18561729998327792,
+    "total_wall_seconds": 601.760911499965
+  },
+  "artifact_note": "Per-image predictions and fitted model were removed during the requested cleanup; only the original fold assignments, CV table, and lightweight summaries remain."
+}

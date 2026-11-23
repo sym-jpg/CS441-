@@ -1,0 +1,43 @@
+{
+  "experiment_python": "3.12.10",
+  "experiment_dependencies": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "Pillow": "12.3.0",
+    "joblib": "1.6.0"
+  },
+  "extractor_environment": {
+    "weights": "ResNet50_Weights.IMAGENET1K_V2",
+    "weights_url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+    "checkpoint_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
+    "index_sha256": "b3ddb02c08f2dedc1e95e2f73e116fd97c6d9bc3feafba214ffb642bb0f8b313",
+    "shape": [
+      800,
+      2048
+    ],
+    "dtype": "float32",
+    "frozen": true,
+    "batch_norm_eval": true,
+    "classifier": "Identity; output after global average pooling",
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "batch_size": 16,
+    "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BILINEAR\n)",
+    "exif_orientation": true,
+    "alpha_background": "white",
+    "seed": 42,
+    "extraction_seconds": 51.7612398,
+    "torch": "2.5.1+cu121",
+    "torchvision": "0.20.1+cu121",
+    "numpy": "1.21.5",
+    "Pillow": "11.3.0",
+    "cache_bytes": 6553728
+  },
+  "source_sha256": {
+    "artwork_classifier/compare_features.py": "f9e520cbe87d67d7c7299f6704c294d02b989314fbe3b5b6a5045151450cf154",
+    "artwork_classifier/extract_resnet.py": "35c22c62b9690e80be34b0527cc44fba53a67b7804b3717a825ddd6085715d32",
+    "artwork_classifier/preprocessing.py": "c6c4b838649a28cc60a34be2f3687b4c7d8d39590cde80fdce3444aee90ec1a4",
+    "artwork_classifier/evaluation.py": "6820ede67734e7f0f9bb80f9e59b9b51d4356d9c79ed12dc65de3552e80afdee"
+  }
+}

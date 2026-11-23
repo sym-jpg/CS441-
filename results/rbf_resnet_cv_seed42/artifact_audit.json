@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "configurations": 22,
+  "cv_fits": 110,
+  "selected_oof_metrics_recomputed": true,
+  "original_baseline_and_shared_hashes_unchanged": true,
+  "official_validation_images_accessed": 0,
+  "test_images_accessed": 0,
+  "single_float32_embedding_cache_bytes": 6553728,
+  "frozen_gpu_extraction_verified": true,
+  "cleanup": {
+    "deleted_logical_bytes": 2902933,
+    "preserved_archive_logical_bytes": 38348,
+    "net_recovered_logical_bytes": 2864585,
+    "note": "Net logical file sizes; physical disk free-space changes can differ due to compression and unrelated system activity."
+  }
+}

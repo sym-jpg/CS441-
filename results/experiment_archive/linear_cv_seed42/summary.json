@@ -1,0 +1,36 @@
+{
+  "description": "Lightweight archive before user-authorized deletion of preliminary linear experiment",
+  "selected": {
+    "criterion": "mean_cv_balanced_accuracy",
+    "tie_break": "first in ascending PCA then C grid",
+    "selected": {
+      "components": 50,
+      "C": 0.1,
+      "kernel": "linear",
+      "mean_cv_accuracy": 0.55375,
+      "std_cv_accuracy": 0.04376785350002901,
+      "mean_cv_balanced_accuracy": 0.55375,
+      "std_cv_balanced_accuracy": 0.04376785350002902,
+      "mean_cv_f1": 0.5287119878417893,
+      "std_cv_f1": 0.05090373425351308,
+      "runtime_seconds": 3.8481083000078797,
+      "mean_fit_seconds": 0.6369816400110722,
+      "std_fit_seconds": 0.09128670859149364
+    },
+    "validation_images_loaded_at_selection": false
+  },
+  "runtime": {
+    "training_preprocessing_seconds": 43.038935799966566,
+    "cv_seconds": 538.979482099996,
+    "refit_seconds": 0.6382395999971777,
+    "validation_preprocessing_seconds": 12.982780100021046,
+    "validation_evaluation_seconds": 0.18561729998327792,
+    "total_wall_seconds": 601.760911499965
+  },
+  "fold_assignments_sha256": "b765efb21fc81223d2d02ef0b54ea37aca6d3e87d563b0d3868d714ef7b01114",
+  "cv_results_sha256": "ce6c858a6f5f144b7bfbbd04d800207a450ab0cb6c01ea69327e732ae63d4129",
+  "original_directories": {
+    "results/preliminary_linear_cv_seed42": 101626,
+    "outputs/preliminary_linear_cv_seed42": 2801307
+  }
+}

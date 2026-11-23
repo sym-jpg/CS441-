@@ -1,0 +1,5 @@
+{
+  "pixel_preprocessing_seconds": 47.24728419998428,
+  "resnet_extraction_seconds": 51.7612398,
+  "total_wall_seconds": 238.29761309997411
+}

@@ -1,0 +1,17 @@
+{
+  "fit_count": 800,
+  "transform_mean_matches_training_features": true,
+  "mean_max_absolute_error": 0.0,
+  "resolved_gamma": 0.0004882812495583458,
+  "fit_status": 0,
+  "validation_evaluations": 1,
+  "transform_unchanged_after_validation": true,
+  "both_models_fitted_before_loading_validation": true,
+  "source_overlap": {
+    "source_id": [],
+    "group_id": [],
+    "sha256": []
+  },
+  "all_partition_image_hashes_verified": true,
+  "independent_test_set_accessed": false
+}

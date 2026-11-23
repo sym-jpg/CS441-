@@ -2,6 +2,7 @@
 /data/cache/
 /outputs/
 /.venv/
+/.venv*/
 /venv/
 __pycache__/
 *.py[cod]
@@ -10,4 +11,11 @@ __pycache__/
 *.egg-info/
 *.joblib
 *.pkl
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.npy
+*.npz
 .DS_Store

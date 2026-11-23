@@ -1,0 +1,27 @@
+{
+  "weights": "ResNet50_Weights.IMAGENET1K_V2",
+  "weights_url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+  "checkpoint_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
+  "index_sha256": "b3ddb02c08f2dedc1e95e2f73e116fd97c6d9bc3feafba214ffb642bb0f8b313",
+  "shape": [
+    800,
+    2048
+  ],
+  "dtype": "float32",
+  "frozen": true,
+  "batch_norm_eval": true,
+  "classifier": "Identity; output after global average pooling",
+  "device": "cuda:0",
+  "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "batch_size": 16,
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BILINEAR\n)",
+  "exif_orientation": true,
+  "alpha_background": "white",
+  "seed": 42,
+  "extraction_seconds": 51.7612398,
+  "torch": "2.5.1+cu121",
+  "torchvision": "0.20.1+cu121",
+  "numpy": "1.21.5",
+  "Pillow": "11.3.0",
+  "cache_bytes": 6553728
+}

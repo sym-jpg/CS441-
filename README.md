@@ -1,97 +1,215 @@
-# AI Artwork Classifier — PCA + SVM Part A
+# AI Artwork Classifier — completed PCA/SVM and ResNet50 experiments
 
-CPU-only traditional ML baseline. Human = 0; AI = 1 combines `inpainting` and
-`text2image`. No PyTorch or CUDA is required.
+Binary classification: Human=0, AI=1 combines AniPrO `inpainting` and `text2image`.
+This repository contains completed image inspection, provenance mapping, a shared
+source-disjoint split, PCA/SVM baselines, frozen ResNet50 features, CV searches,
+and official validation evaluations. It contains no independent-test results.
 
-## Completed baseline experiment
+## Official dataset and provenance
+
+The existing filtered dataset contains 1,000 images: 500 real, 250 inpainting,
+and 250 text2image. Original images were never modified or duplicated. The manifest
+records relative paths, stable sample IDs, binary labels, original categories,
+filename-inferred generators, SHA-256 hashes, dimensions, color modes, source IDs,
+and leakage-group IDs. All images decoded successfully; no byte-identical or
+identical decoded-image duplicates were found. No additional sampling was needed.
+
+All 1,000 filenames/source IDs match official AniPrO file lists at revision
+`6741e22575b54f951881161506c48cb3665135d5`. Remove exactly the two local four-digit
+index prefixes to recover the original basename. Source IDs come from official
+`real/<ID>.<ext>` or `<AI category>/<ID>/<basename>` paths; generation markers
+`0000` and `0010` are not IDs. Namespaced `anipro:<ID>` source/group IDs link records.
+There are 958 source groups: 916 singletons and 42 real/text2image pairs. Local
+inpainting IDs do not overlap the other categories. Exact mapping evidence is in
+`data/manifests/provenance.csv` and `data/provenance/anipro/`.
+
+Additionally, 15 randomly sampled images (5 per category, seed 42) were compared
+against their upstream archive entries at the pinned revision. All 15 matched in
+SHA-256, dimensions, and decoded RGB pixels. Only selected encrypted archive entries
+were retrieved using bounded HTTP ranges; no full archives were downloaded, and
+temporary images/dependencies were removed. Reports with per-image paths and full
+hashes are in `results/provenance_content_sample_seed42/`. **Full upstream content
+identity is verified for those 15 samples, not all 1,000.** Local manifest hash
+checks during training are not additional upstream content checks.
 
 The team approved `data/splits/official_seed42.csv` on November 23, 2026. Its JSON
-preserves the original provenance evidence and records approval. Membership is
-byte-identical to the provisional seed-42 split, which remains a historical record.
-The completed baseline uses this frozen official split.
+preserves provenance evidence and records approval. Membership is byte-identical
+to the historical provisional seed 42 split:
 
-- Training: 800 images (400 Human, 200 inpainting, 200 text2image).
-- Validation: 200 images (100 Human, 50 inpainting, 50 text2image).
-- Source groups: 762 training, 196 validation; zero source-ID overlap.
+- Train: 800 images (400 real, 200 inpainting, 200 text2image); 762 source groups.
+- Validation: 200 images (100 real, 50 inpainting, 50 text2image); 196 source groups.
+- Zero train/validation overlap in source IDs, leakage groups, image hashes, or sample IDs.
 
-The initial full run used 64×64 RGB pixels, 100 PCA components, and linear SVM C=1:
+The earlier ungrouped split separated 10 linked pairs. The approved group-aware
+split separates none. Keep the official CSV/JSON unchanged; `prepare` and
+`provenance --apply` are recovery tools that generate provisional artifacts and
+are not required for reproduction. Artist-level independence remains unverified.
+Upstream data attribution/license is preserved in the dataset card; see
+[AniPrO](https://huggingface.co/datasets/YAN-LIU05/AniPro).
 
-- Accuracy and balanced accuracy: **48.50%**.
-- AI precision: **48.48%**; recall: **48.00%**; F1: **48.24%**.
-- ROC-AUC: **0.4895**; human false-positive rate: **51.00%**.
-- AI subtype recall: inpainting **36%**, text2image **60%** (50 samples each).
-- Total wall time: **64.43 seconds**; model fitting: **2.31 seconds**.
+## Implemented methods
 
-Confusion matrix, true rows / predicted columns, order `[Human, AI]`:
+**Pixel PCA/SVM:** EXIF orientation; composite alpha on white; RGB; stretch resize
+to 64x64 with Lanczos; float32 /255; flatten to 12,288 features. PCA uses the randomized
+solver, seed 42, and no whitening. No extra pixel StandardScaler is used. The original
+baseline is PCA100 + linear SVC, C=1. The RBF model uses PCA50, C=1, gamma=0.001.
+
+**Frozen ResNet50/SVM:** ImageNet `ResNet50_Weights.IMAGENET1K_V2`, final classification
+layer replaced with Identity, 2048D global-average-pooled features. Official transforms
+resize to 232, center-crop 224, use bilinear interpolation, and normalize with ImageNet
+mean/std. EXIF, RGB and white alpha compositing are retained. All weights are frozen;
+eval mode freezes BatchNorm statistics; inference mode disables gradients. A single
+800x2048 float32 training array was extracted on an RTX3060 GPU and cached. SVMs use
+fold-local StandardScaler, no PCA. The CV-selected RBF model uses C=1, gamma=scale.
+
+**Evaluation/persistence:** AI-positive precision, recall and F1; accuracy, balanced
+accuracy, ROC-AUC from SVM margins, human false-positive rate, confusion matrix, and
+recall separately for inpainting/text2image. SVM margins are not probabilities.
+`model.save_model`/`load_model` serialize fitted sklearn pipelines plus configuration,
+versions and checksums via joblib. The ResNet bundle expects 2048D embeddings and
+includes its scaler/SVM; it does not duplicate the Torch checkpoint. Pixel-only
+`predict_image` must not be used with a ResNet bundle. Load trusted joblib files only.
+
+## Completed cross-validation experiments
+
+All CV uses only the same 800 training images. Five-fold StratifiedGroupKFold is
+stratified by original category and grouped by source ID, seed 42. The exact archived
+fold assignments are reused by sample ID. Each heldout fold has 160 images
+(80 real, 40 inpainting, 40 text2image); each fit uses 640. Source/group/hash overlap
+checks pass. Fresh PCA or StandardScaler is fitted inside every fold, never on
+heldout features. Fitting is serial (`n_jobs=1`). Model selection uses mean CV balanced
+accuracy, with deterministic grid-order ties favoring smaller C.
+
+Completed grids:
+
+- Pixel linear: PCA=[50,100,200], C=[0.1,1,10] (9 configurations, 45 fits).
+- Pixel RBF: PCA50, C=[0.1,1,10], gamma=[scale,0.001,0.01] (9 configurations).
+- ResNet linear: no PCA, C=[0.1,1,10] (3 configurations).
+- ResNet RBF: no PCA, C=[0.1,1,10], gamma=[scale,0.001,0.01] (9 configurations).
+- Original baseline settings were also re-evaluated on the same folds as a reference.
+
+Selected CV representatives (percentages except AUROC; balanced accuracy shows
+population SD over five folds). Accuracy equals balanced accuracy in these balanced folds:
+
+| Representation / SVM | Selected settings | Accuracy / balanced accuracy +/- SD | AI F1 | AUROC | Human FPR | Grid CV time |
+|---|---|---:|---:|---:|---:|---:|
+| Original pixels, PCA100 linear | C=1 | 51.375 +/- 2.995 | 49.04 | 0.5315 | 44.25 | 19.72s (1 config) |
+| Pixel linear search, PCA50 | C=0.1 | 55.375 +/- 4.377 | 52.87 | not retained | not retained | 538.98s (9 configs) |
+| Pixels, PCA50 RBF | C=1, gamma=0.001 | 56.750 +/- 1.829 | 55.69 | 0.6038 | 41.25 | 89.52s (9 configs) |
+| ResNet50 linear | C=0.1 | 63.375 +/- 2.222 | 63.44 | 0.6876 | 36.75 | 3.16s (3 configs) |
+| ResNet50 RBF | C=1, gamma=scale | 64.375 +/- 3.036 | 62.39 | 0.6899 | 30.50 | 14.33s (9 configs) |
+
+Grid times exclude shared feature preparation. RBF ResNet C=1 and C=10 with gamma=scale
+tie at 64.375%; C=1 was selected. All three linear ResNet C values tie; C=0.1 was selected.
+These are selection CV scores, not unbiased final-test estimates. Complete nine-row
+linear CV scores and folds remain in `results/experiment_archive/linear_cv_seed42/`;
+the later 22-configuration comparison and 110 fold records are in
+`results/rbf_resnet_cv_seed42/`. The historical linear grid did not retain CV AUROC/FPR;
+no values were invented or recomputed during handoff.
+
+## Official validation results
+
+Each completed model below was fitted on all 800 training images and evaluated once
+for that experiment on all 200 official validation images. The two RBF configurations
+were fixed before their validation evaluation; no additional tuning or threshold search
+was performed. AI=1 is positive; confusion matrices use true rows / predicted columns,
+ordered [Human, AI].
+
+| Method | Accuracy / balanced accuracy | Precision | Recall | F1 | ROC-AUC | Human FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| Original PCA100 + linear, C=1 | **48.50%** | 48.48% | 48.00% | 48.24% | 0.4895 | 51.00% |
+| Historical PCA50 + linear, C=0.1 | 51.00% | 51.14% | 45.00% | 47.87% | 0.5159 | 43.00% |
+| PCA50 + RBF, C=1, gamma=0.001 | **58.00%** | 58.51% | 55.00% | 56.70% | 0.6442 | 39.00% |
+| Frozen ResNet50 + RBF, C=1, gamma=scale | **71.00%** | 80.00% | 56.00% | 65.88% | 0.7860 | 14.00% |
 
 ```text
-[[49, 51],
- [52, 48]]
+Original PCA100/linear:    [[49, 51], [52, 48]]
+Historical PCA50/linear:   [[57, 43], [55, 45]]
+Pixel PCA50/RBF:           [[61, 39], [45, 55]]
+Frozen ResNet50/RBF:       [[86, 14], [44, 56]]
 ```
 
-This fixed baseline performed near chance. No hyperparameter tuning was performed.
-Runtime depends on the machine. PCA explains approximately 80.49% of training variance.
-One 110-million-pixel image triggered Pillow's size warning but decoded successfully.
+Subtype recall (50 validation images each):
 
-Tracked initial results are in `results/baseline_linear_seed42/`:
+| Method | Inpainting | Text-to-image |
+|---|---:|---:|
+| Original PCA100/linear | 36% | 60% |
+| Historical PCA50/linear | 30% | 60% |
+| Pixel PCA50/RBF | 38% | 72% |
+| Frozen ResNet50/RBF | 28% | 84% |
 
-- `model.metrics.json`: exact metrics, configuration, timings, and leakage checks.
-- `model.predictions.csv`: all 200 validation sample IDs, paths, source IDs, labels,
-  predictions, and signed decision scores.
-- `model.config.json`, `model.runtime.json`, `model.verification.json`.
-- `artifact_audit.json`: original run artifact hashes and independent verification.
-- `training.log`: original console output and image-size warning.
+The RBF models improve validation accuracy by 9.5 and 22.5 percentage points over
+the original baseline. ResNet50 mainly improves human specificity and text-to-image
+detection; inpainting recall remains weak at 28%, below the original baseline.
+The 51% historical linear run's detailed predictions/model were removed during the
+requested experiment cleanup; its recorded metrics are explicitly marked historical
+in the lightweight archive and have not been retrained or reconstructed per image.
 
-These tracked files preserve the initial full run. The audit includes a
-hash of `model.joblib`; that model is deliberately excluded from Git. Reproduce it
-locally using the command below. Raw images, environments, caches, and generated
-models stay outside the tracked repository. All results are validation results, not
-estimates from a separate untouched test set.
+### Runtime and leakage audits
 
-## Project structure and implementation
+- Original baseline: 64.43s total; 2.31s fit.
+- Historical nine-configuration linear experiment: 601.76s total, including 538.98s CV.
+- Pixel/RBF + ResNet CV comparison: 238.30s total. Pixel preprocessing 47.25s;
+  one frozen GPU extraction 51.76s. Per-candidate and per-fold runtimes are retained.
+- Final two-model RBF evaluation: 119.36s total. Pixel fit 0.347s, scoring 20.977s;
+  ResNet fit 0.287s, scoring 0.843s. Pixel train/validation preprocessing 42.23s/22.98s;
+  validation embedding extraction process 24.71s. Training embeddings were reused.
+
+Timings are observed wall times, not stable hardware benchmarks. The known
+110-million-pixel training image raised a nonfatal Pillow warning; all images decoded.
+
+Image hashes are verified against the local manifest. CV transformers match the means
+of their 640 fit samples; final PCA/scaler fits use exactly 800 training samples. Both
+RBF models were refitted before validation images were loaded. Learned transform
+parameters remain unchanged during heldout scoring. Frozen/eval-mode ResNet weights,
+transforms, versions, cache row order and hashes are checked. Validation prediction
+CSVs contain exactly the approved 200 IDs. Saved metrics were independently recomputed
+from predictions without additional model inference. Preservation hashes confirm the
+baseline, shared metadata, training cache and original checkpoint stayed unchanged.
+
+## Saved project structure
 
 ```text
 artwork_classifier/
-    dataset.py          # Manifest creation, hashes, category labels, grouped splits
-    provenance.py       # Official AniPrO filename/source-ID verification
-    preprocessing.py    # RGB pixel feature preparation
-    model.py            # PCA/SVM construction, joblib saving/loading, prediction
-    evaluation.py       # Binary and AI-subtype evaluation metrics
-    report.py           # Verify and recompute recorded validation results
-    __main__.py         # prepare, train, smoke, and predict commands
+    dataset.py, provenance.py       # Manifest/source-ID/split checks
+    preprocessing.py, model.py      # Pixel features, pipelines, save/load/predict
+    evaluation.py, report.py        # Metrics and read-only result verification
+    __main__.py                    # Baseline prepare/train/smoke/predict CLI
+    tune_linear.py                 # Completed nine-configuration linear search
+    compare_features.py             # Completed training-only pixel/ResNet CV comparison
+    extract_resnet.py               # Standalone frozen GPU/CPU embedding extractor
+    refit_selected_rbf.py           # Fixed two-model refit/validation workflow
 data/
-    raw/                # Original images; ignored by Git
-    manifests/          # Dataset manifest and verified provenance mapping
-    splits/             # Official split, approval metadata, provisional history
-    provenance/anipro/  # Official file lists, dataset card, verification evidence
-results/baseline_linear_seed42/  # Tracked initial results and predictions
-outputs/                # Local models and generated artifacts; ignored by Git
-tests/                  # 15 baseline, provenance, and result-verification tests
-requirements.txt        # Compatible dependency ranges
-requirements-lock.txt   # Exact tested dependency versions
+    raw/                           # Original images; ignored
+    manifests/, splits/             # Tracked mapping and approved split metadata
+    provenance/anipro/              # Tracked official card/lists/evidence
+    cache/                         # Single weight/feature caches; ignored
+results/
+    baseline_linear_seed42/         # Original results and 200 validation predictions
+    experiment_archive/linear_cv_seed42/ # Preserved folds, CV table, historical summary
+    provenance_content_sample_seed42/   # 15-image content comparison table/hashes
+    rbf_resnet_cv_seed42/            # All grids/fold scores, selected training OOF predictions
+    selected_rbf_validation_seed42/ # Two final evaluations/configs/audits/predictions
+outputs/                           # Local models and generated reproduction outputs; ignored
+tests/                             # Synthetic unit tests and saved-result verification
+requirements.txt, requirements-lock.txt # Lightweight sklearn environment
+requirements-resnet.txt             # Optional separate frozen-extractor environment
 ```
 
-The implementation uses NumPy, Pillow, scikit-learn, and joblib; the lock file also
-records SciPy, threadpoolctl, narwhals, and cloudpickle dependencies. It is modular,
-CPU-compatible, and reproducible through fixed seeds, shared membership, file hashes,
-and saved configuration.
-
-Dataset preparation enumerates the existing images without copying or modifying them.
-The manifest records stable path-based sample IDs, repository-relative paths, binary
-labels, original categories, filename-inferred generators, SHA-256 hashes, dimensions,
-color modes, source IDs, and leakage-group IDs. The seed-42 split is approximately
-80/20 by grouped stratification on the original three categories; for this dataset it
-produced exactly 800/200 images. Source/group links and duplicate hashes stay together.
-No further sampling was needed for the existing 500/250/250 filtered dataset.
-
-`model.save_model` stores the fitted PCA/SVM pipeline with preprocessing settings,
-versions, and manifest/split checksums. `model.load_model` restores that bundle, and
-`model.predict_image` applies the same preprocessing before returning a binary label
-and signed SVM decision score. Model files remain local and are excluded from Git.
+All lightweight records, original console logs, configurations, selection records,
+predictions and audits are retained. Raw images, Torch weights, numpy feature caches,
+virtual environments and large models are excluded by `.gitignore`. The earlier
+preliminary directories were deleted after preserving folds/CV summaries, recovering
+about 2.73 MiB net by logical file size. Only one 800x2048 float32 ResNet cache (~6.25 MiB)
+and one 200x2048 validation cache (~1.56 MiB) are retained locally, plus one 97.8 MiB
+pretrained checkpoint. No fold-model checkpoints or duplicate Torch installations.
+Historical audit hashes may name excluded local model files and earlier source/docs
+versions; they record the completed run rather than a promise that documentation
+never changes.
 
 ## Setup
 
-From a fresh checkout (PowerShell):
+PowerShell, from a fresh checkout:
 
 ```powershell
 git clone --branch baseline/pca-svm https://github.com/sym-jpg/CS441-.git
@@ -101,102 +219,112 @@ C:/Python312/python.exe -m venv .venv
 .venv/Scripts/python.exe -m pip check
 ```
 
-`C:/Python312/python.exe` is the Python 3.12.10 installation used for Part A. On another
-machine, substitute its Python 3.12 executable; subsequent commands are unchanged.
-The exact tested dependencies are pinned in `requirements-lock.txt`.
-`requirements.txt` supplies compatible version ranges for development instead.
-For Linux/macOS, use `python3.12 -m venv .venv` and `.venv/bin/python` in place of the
-Windows executable paths.
+The measured sklearn environment used Python 3.12.10, NumPy 2.5.5, Pillow 12.3.0,
+scikit-learn 1.9.1, SciPy 1.18.1 and joblib 1.6.0. Exact transitive pins are in the lock
+file; requirements.txt supplies compatible ranges. Baseline/pixel code needs no Torch.
+Installation paths are machine-specific; substitute the corresponding Python executable.
+On Linux/macOS use python3.12 and .venv/bin/python instead of Windows paths.
 
-For training or inference, obtain the team's existing filtered dataset privately and
-restore the exact paths in `data/manifests/dataset.csv`:
+Frozen extraction reused an existing Python 3.9.12 environment with torch 2.5.1+cu121,
+torchvision 0.20.1+cu121, NumPy 1.21.5 and Pillow 11.3.0. The recorded executable was:
 
-```text
-data/raw/filtered_pool/filtered_pool/
-    real/          # 500 images
-    inpainting/    # 250 images
-    text2image/    # 250 images
+```powershell
+$extractorPython = 'E:/Program Files/anaconda/python.exe'
 ```
 
-Do not resample, rename, or modify images. Manifest SHA-256 values detect changed
-files. The original dataset is [AniPro](https://huggingface.co/datasets/YAN-LIU05/AniPro);
-this repository does not download it automatically. Its data license and attribution
-are preserved in `data/provenance/anipro/dataset-card.md`.
+If a matching extractor environment is unavailable, an optional isolated setup is:
 
-## Tests and evaluation without training
+```powershell
+py -3.9 -m venv .venv-resnet
+.venv-resnet/Scripts/python.exe -m pip install --no-cache-dir -r requirements-resnet.txt --extra-index-url https://download.pytorch.org/whl/cu121
+$extractorPython = (Resolve-Path .venv-resnet/Scripts/python.exe).Path
+```
 
-These commands work without raw images or a trained model:
+A Python 3.9 installation is required for those exact extractor pins. GPU extraction
+is used when torch.cuda.is_available(); otherwise the extractor uses CPU. Reusing an
+existing environment avoids installing another CUDA runtime. No installation or new
+experiments were performed as part of this handoff.
+
+For training/inference, obtain the team's existing filtered images privately at the
+exact manifest paths under `data/raw/filtered_pool/filtered_pool/{real,inpainting,text2image}`.
+Do not resample or regenerate the official split. The checks below work without images.
+
+## Tests and read-only verification
 
 ```powershell
 .venv/Scripts/python.exe -m unittest discover -s tests -v
 .venv/Scripts/python.exe -m artwork_classifier.report --results results/baseline_linear_seed42
+.venv/Scripts/python.exe -m artwork_classifier.report --results results/selected_rbf_validation_seed42/pixel_rbf
+.venv/Scripts/python.exe -m artwork_classifier.report --results results/selected_rbf_validation_seed42/resnet_rbf
 ```
 
-The report command checks official status, manifest/split hashes, zero source-ID
-leakage, exact validation membership, and labels. It recomputes every metric from
-the recorded predictions and rejects discrepancies with the saved report. This
-validates the published results; it does not recreate image inference.
-Unit tests fit only tiny synthetic fixtures, not a full dataset experiment.
-
-## Reproduce full training and validation
-
-Requires the original images and the approved split. Run from the repository root:
-
-```powershell
-.venv/Scripts/python.exe -m artwork_classifier train --manifest data/manifests/dataset.csv --split data/splits/official_seed42.csv --components 100 --kernel linear --c 1 --model outputs/reproduction_linear_seed42/model.joblib
-.venv/Scripts/python.exe -m artwork_classifier.report --results outputs/reproduction_linear_seed42
-```
-
-`train` performs both fitting on all 800 training images and evaluation on all 200
-validation images. Using a separate output directory preserves the initial run.
-The report command then independently recomputes metrics from that run's predictions.
-The results above come from the initial full run; reproduction commands are provided
-without running additional experiments.
-
-Single-image prediction after reproduction:
-
-```powershell
-.venv/Scripts/python.exe -m artwork_classifier predict --model outputs/reproduction_linear_seed42/model.joblib --image data/raw/filtered_pool/filtered_pool/real/0001_0001_26.jpg
-```
-
-Configuration: seed 42, EXIF orientation applied, alpha composited on white, RGB,
-stretch resize to 64×64 with Lanczos, float32 division by 255, then flatten to 12,288
-features. PCA uses the randomized solver, 100 components, no whitening. SVC uses
-`kernel=linear`, C=1; gamma is irrelevant to the linear kernel. Positive SVM margins
-favor AI and are not calibrated probabilities. Small numerical differences between
-BLAS implementations and batch sizes are possible; runtime and binary model hashes
-need not be identical across machines.
-
-The run verifies every image hash, fits PCA only on training features, checks its
-sample count and mean against those features, loads validation features after fitting,
-and verifies that PCA parameters remain unchanged during evaluation. Metrics include
-balanced accuracy and AI-positive precision/recall/F1. Confusion matrix order is
-Human then AI. Subtype-only performance is recall; subtype-only ROC-AUC is undefined
-without negative examples. Model loading uses joblib: load trusted files only.
-
-## Provenance and split recovery
-
-All 1,000 filenames match exactly one official AniPro filename after removing the
-two local four-digit index prefixes. The source ID comes from `real/<ID>.<ext>` or
-an AI image's official parent directory `<category>/<ID>/<basename>`, not the local
-prefix or generation markers `0000`/`0010`. Manifest source/group IDs use `anipro:<ID>`.
-
-Evidence is pinned to dataset revision `6741e22575b54f951881161506c48cb3665135d5`:
-`data/provenance/anipro/` contains the dataset card, 15 small official filename lists,
-and verification metadata. `data/manifests/provenance.csv` records each exact match.
-There are 958 source IDs: 916 singletons and 42 Human/text2image pairs. No local
-inpainting IDs overlap the other categories. The earlier ungrouped split separated
-10 linked pairs; the approved group-aware split separates none.
-
-With the images present, audit provenance without changing files:
+The report verifies split approval, hashes, source disjointness, exact prediction IDs
+and labels, and recomputes saved validation metrics. Tests fit only tiny synthetic
+fixtures; they do not retrain full models or access raw validation/test images.
+With the images present, filename/source provenance can also be audited read-only:
 
 ```powershell
 .venv/Scripts/python.exe -m artwork_classifier.provenance
 ```
 
-`prepare` and `provenance --apply` are recovery/development tools that regenerate
-provisional metadata. They are not required for reproduction and must not replace the
-approved official split. Source filename mapping is verified; remote image-content
-identity and artist-level independence have not been established. Image format and
-resolution correlate with labels, and preprocessing does not remove all source or
-compression artifacts.
+## Reproduction commands (documented, not executed during handoff)
+
+Use fresh ignored `outputs/reproduction/` paths to preserve published records. Search
+and refit runners refuse existing result/model targets. Numerical scores and timings
+can vary across hardware/BLAS implementations; model hashes need not reproduce bitwise.
+
+Original baseline and its built-in validation evaluation:
+
+```powershell
+.venv/Scripts/python.exe -m artwork_classifier train --manifest data/manifests/dataset.csv --split data/splits/official_seed42.csv --components 100 --kernel linear --c 1 --model outputs/reproduction/baseline/model.joblib
+.venv/Scripts/python.exe -m artwork_classifier.report --results outputs/reproduction/baseline
+```
+
+Completed nine-configuration pixel/linear CV search and selected-model validation:
+
+```powershell
+.venv/Scripts/python.exe -m artwork_classifier.tune_linear --output-dir outputs/reproduction/linear_grid --model outputs/reproduction/linear_grid/model.joblib
+```
+
+For ResNet workflows, first locate/reuse the single official checkpoint. Only if it
+is missing, the following command retrieves it and verifies its full recorded hash:
+
+```powershell
+New-Item -ItemType Directory -Force data/cache/torch/hub/checkpoints | Out-Null
+.venv/Scripts/python.exe -c "from pathlib import Path; import urllib.request,hashlib; p=Path('data/cache/torch/hub/checkpoints/resnet50-11ad3fa6.pth'); p.exists() or urllib.request.urlretrieve('https://download.pytorch.org/models/resnet50-11ad3fa6.pth',p); assert hashlib.sha256(p.read_bytes()).hexdigest()=='11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca'"
+```
+
+Reproduce the completed training-only pixel/RBF and ResNet/SVM CV comparison. This
+creates/reuses one training embedding cache; validation/test images are not accessed:
+
+```powershell
+.venv/Scripts/python.exe -m artwork_classifier.compare_features --extractor-python $extractorPython --output-dir outputs/reproduction/rbf_resnet_cv
+```
+
+Refit the two fixed CV-selected RBF configurations and evaluate each once on official
+validation, reusing that training cache and the same checkpoint:
+
+```powershell
+.venv/Scripts/python.exe -m artwork_classifier.refit_selected_rbf --extractor-python $extractorPython --cv-results outputs/reproduction/rbf_resnet_cv --output-dir outputs/reproduction/selected_validation --model-dir outputs/reproduction/selected_models
+.venv/Scripts/python.exe -m artwork_classifier.report --results outputs/reproduction/selected_validation/pixel_rbf
+.venv/Scripts/python.exe -m artwork_classifier.report --results outputs/reproduction/selected_validation/resnet_rbf
+```
+
+Pixel-model single-image prediction (after baseline reproduction):
+
+```powershell
+.venv/Scripts/python.exe -m artwork_classifier predict --model outputs/reproduction/baseline/model.joblib --image data/raw/filtered_pool/filtered_pool/real/0001_0001_26.jpg
+```
+
+ResNet inference requires the same frozen 2048D features followed by the saved
+StandardScaler/SVM pipeline; it is not compatible with the pixel-only prediction helper.
+
+## Limitations
+
+The shared validation set has been evaluated in several completed experiments and is
+not an untouched final test set. Selected CV scores can be optimistic after search;
+no independent-test performance or statistical significance is claimed. Image format
+(all AI PNG versus mixed human JPEG/PNG), resolution, compression history, signatures
+and watermarks may be shortcuts. Common preprocessing does not erase them. Artist-level
+links and full upstream content identity beyond the 15 checked samples are unverified.
+The data is small and inpainting remains difficult, especially for the ResNet model.
