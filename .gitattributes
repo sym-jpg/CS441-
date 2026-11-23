@@ -1,0 +1,5 @@
+# Preserve exact bytes for shared data metadata and recorded SHA-256 checksums.
+/data/manifests/*.csv -text whitespace=cr-at-eol
+/data/splits/*.csv -text whitespace=cr-at-eol
+/data/splits/*.json -text whitespace=cr-at-eol
+/data/provenance/anipro/** -text whitespace=cr-at-eol
