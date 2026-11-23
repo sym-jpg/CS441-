@@ -3,12 +3,12 @@
 CPU-only traditional ML baseline. Human = 0; AI = 1 combines `inpainting` and
 `text2image`. No PyTorch or CUDA is required.
 
-## Part A handoff
+## Completed baseline experiment
 
 The team approved `data/splits/official_seed42.csv` on November 23, 2026. Its JSON
 preserves the original provenance evidence and records approval. Membership is
 byte-identical to the provisional seed-42 split, which remains a historical record.
-Use this same official split for PCA/SVM and CLIP comparisons. Do not regenerate it.
+The completed baseline uses this frozen official split.
 
 - Training: 800 images (400 Human, 200 inpainting, 200 text2image).
 - Validation: 200 images (100 Human, 50 inpainting, 50 text2image).
@@ -42,11 +42,52 @@ Tracked initial results are in `results/baseline_linear_seed42/`:
 - `artifact_audit.json`: original run artifact hashes and independent verification.
 - `training.log`: original console output and image-size warning.
 
-These are copies of the existing run, not a new experiment. The audit includes a
+These tracked files preserve the initial full run. The audit includes a
 hash of `model.joblib`; that model is deliberately excluded from Git. Reproduce it
 locally using the command below. Raw images, environments, caches, and generated
-models stay outside the tracked handoff. All results are validation results, not
+models stay outside the tracked repository. All results are validation results, not
 estimates from a separate untouched test set.
+
+## Project structure and implementation
+
+```text
+artwork_classifier/
+    dataset.py          # Manifest creation, hashes, category labels, grouped splits
+    provenance.py       # Official AniPrO filename/source-ID verification
+    preprocessing.py    # RGB pixel feature preparation
+    model.py            # PCA/SVM construction, joblib saving/loading, prediction
+    evaluation.py       # Binary and AI-subtype evaluation metrics
+    report.py           # Verify and recompute recorded validation results
+    __main__.py         # prepare, train, smoke, and predict commands
+data/
+    raw/                # Original images; ignored by Git
+    manifests/          # Dataset manifest and verified provenance mapping
+    splits/             # Official split, approval metadata, provisional history
+    provenance/anipro/  # Official file lists, dataset card, verification evidence
+results/baseline_linear_seed42/  # Tracked initial results and predictions
+outputs/                # Local models and generated artifacts; ignored by Git
+tests/                  # 15 baseline, provenance, and result-verification tests
+requirements.txt        # Compatible dependency ranges
+requirements-lock.txt   # Exact tested dependency versions
+```
+
+The implementation uses NumPy, Pillow, scikit-learn, and joblib; the lock file also
+records SciPy, threadpoolctl, narwhals, and cloudpickle dependencies. It is modular,
+CPU-compatible, and reproducible through fixed seeds, shared membership, file hashes,
+and saved configuration.
+
+Dataset preparation enumerates the existing images without copying or modifying them.
+The manifest records stable path-based sample IDs, repository-relative paths, binary
+labels, original categories, filename-inferred generators, SHA-256 hashes, dimensions,
+color modes, source IDs, and leakage-group IDs. The seed-42 split is approximately
+80/20 by grouped stratification on the original three categories; for this dataset it
+produced exactly 800/200 images. Source/group links and duplicate hashes stay together.
+No further sampling was needed for the existing 500/250/250 filtered dataset.
+
+`model.save_model` stores the fitted PCA/SVM pipeline with preprocessing settings,
+versions, and manifest/split checksums. `model.load_model` restores that bundle, and
+`model.predict_image` applies the same preprocessing before returning a binary label
+and signed SVM decision score. Model files remain local and are excluded from Git.
 
 ## Setup
 
@@ -109,7 +150,8 @@ Requires the original images and the approved split. Run from the repository roo
 `train` performs both fitting on all 800 training images and evaluation on all 200
 validation images. Using a separate output directory preserves the initial run.
 The report command then independently recomputes metrics from that run's predictions.
-No reproduction or additional experiments were run while preparing this handoff.
+The results above come from the initial full run; reproduction commands are provided
+without running additional experiments.
 
 Single-image prediction after reproduction:
 
@@ -158,39 +200,3 @@ approved official split. Source filename mapping is verified; remote image-conte
 identity and artist-level independence have not been established. Image format and
 resolution correlate with labels, and preprocessing does not remove all source or
 compression artifacts.
-
-## Next teammate: PCA/SVM hyperparameter tuning
-
-Part B should keep the manifest, official validation membership, label mapping, and
-preprocessing fixed so changes measure the PCA/SVM settings. Do not use repeated
-validation scores to select hyperparameters.
-
-1. Load only training rows with `dataset.load_partition(root, manifest, split, "train")`.
-   Build features with `preprocessing.load_features`; binary labels come from `label`.
-   Use `group_id` as the group key and retain `category` for three-way stratification.
-2. Make five folds with `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`.
-   Generate fold indices with `split(X, categories, groups)` and verify disjoint source
-   IDs in each fold. Pass that fixed list of indices to `GridSearchCV` while fitting
-   binary labels, so folds remain stratified by original category.
-3. Use the entire `model.make_pipeline()` as the search estimator. Fit PCA separately
-   inside every fold; never fit or cache PCA on all 800 images before cross-validation.
-   Deterministic RGB pixel preprocessing may be shared across folds.
-4. Start with a small CPU search using pipeline parameter names: `pca__n_components`
-   in `[50, 100, 200]`, `svm__C` in `[0.1, 1, 10]`, and separate linear/RBF grids.
-   For RBF, start with `svm__gamma` in `["scale", 0.001, 0.01]`; do not search gamma
-   for linear SVM. Keep PCA dimensions below every fold's training sample count.
-5. Select by mean cross-validation balanced accuracy; also record F1, fold scores,
-   fit times, seeds, parameter grids, and package versions. Use `n_jobs=1` initially
-   to limit CPU/memory demand. This search workflow is guidance, not an implemented
-   or previously executed tuning command.
-6. After choosing settings using training CV only, refit the pipeline on all 800
-   training images and evaluate the chosen model once on the fixed 200 validation
-   images. The existing CLI accepts `--components`, `--kernel`, `--c`, and `--gamma`.
-   Use a fresh ignored `outputs/` directory and retain the original Part A results.
-7. Publish a separate small results directory with the CV summary, selected settings,
-   validation predictions/metrics, runtime, and leakage verification. Compare against
-   this baseline and the team's CLIP models using identical validation sample IDs.
-
-Changing resolution, features, or preprocessing should be a separately documented
-experiment. The shared validation set has already been examined; it is not an unseen
-final test set. No tuning has been run as part of Part A.
