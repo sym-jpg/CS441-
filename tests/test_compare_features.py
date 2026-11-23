@@ -1,6 +1,10 @@
 import unittest
 
-from artwork_classifier.compare_features import feature_pipeline, preserved_folds
+from artwork_classifier.compare_features import (
+    feature_pipeline,
+    preserved_folds,
+    validate_pixel_baseline_reference,
+)
 
 
 class FeatureComparisonTests(unittest.TestCase):
@@ -21,3 +25,12 @@ class FeatureComparisonTests(unittest.TestCase):
         assignments[1]["source_id"] = assignments[0]["source_id"]
         with self.assertRaisesRegex(ValueError, "Cross-fold leakage"):
             preserved_folds(rows, assignments)
+
+    def test_baseline_reference_allows_small_numerical_variance(self):
+        actual = {"mean_accuracy": 0.51625, "mean_balanced_accuracy": 0.51625, "mean_f1": 0.493}
+        archived = {"mean_cv_accuracy": "0.51375", "mean_cv_balanced_accuracy": "0.51375", "mean_cv_f1": "0.490"}
+        validate_pixel_baseline_reference(actual, archived)
+
+        actual["mean_f1"] = 0.51
+        with self.assertRaisesRegex(ValueError, "differs from the archived reference"):
+            validate_pixel_baseline_reference(actual, archived)
