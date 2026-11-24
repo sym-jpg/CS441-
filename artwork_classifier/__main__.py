@@ -108,7 +108,8 @@ def main():
         "all_images_hash_verified": True, "pca_fit_sample_count": int(pca.n_samples_),
         "pca_mean_matches_training_features": True,
         "pca_mean_max_absolute_error": float(np.max(np.abs(pca.mean_ - expected_mean))),
-        "validation_loaded_after_fit": True,
+        "validation_hashes_verified_before_fit": True,
+        "validation_features_extracted_after_fit": True,
         "training_features_sha256": hashlib.sha256(training_features.tobytes()).hexdigest(),
         "pca_explained_variance_ratio_sum": float(pca.explained_variance_ratio_.sum())}
     del training_features

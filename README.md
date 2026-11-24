@@ -319,6 +319,23 @@ Pixel-model single-image prediction (after baseline reproduction):
 ResNet inference requires the same frozen 2048D features followed by the saved
 StandardScaler/SVM pipeline; it is not compatible with the pixel-only prediction helper.
 
+## Baseline diagnostics
+
+```powershell
+.venv/Scripts/python.exe -m artwork_classifier.prediction_audit --results results/baseline_linear_seed42 --output-prefix reports/baseline_validation --bootstrap-replicates 2000
+```
+
+This writes validation errors and source-group bootstrap intervals. The validation
+set has been reused and is not final-test evidence.
+
+```powershell
+.venv/Scripts/python.exe -m artwork_classifier.model_diagnostics --model outputs/reproduction/baseline/model.joblib --output-dir outputs/reproduction/baseline_model_diagnostics
+```
+
+Figures are under `reports/baseline_model_diagnostics/`. The course final evaluation
+must use a team-collected dataset; none is included yet. See
+[`docs/final_test_protocol.md`](docs/final_test_protocol.md).
+
 ## Limitations
 
 The shared validation set has been evaluated in several completed experiments and is

@@ -1,5 +1,6 @@
 /data/raw/
 /data/cache/
+/data/manifests/final_test.csv
 /outputs/
 /.venv/
 /.venv*/
