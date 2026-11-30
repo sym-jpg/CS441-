@@ -240,3 +240,11 @@ tests measure sensitivity to added compression on the existing images.
 Aspect ratio is a proxy for composition. Style, subjects, backgrounds,
 transparency, and compression history can still affect scores. Inpainting
 has the lowest recall of the two AI subtypes.
+
+## Last-block fine-tuning (implementation only)
+
+A separate PyTorch training entry point now supports fine-tuning only the final
+visual Transformer block plus a linear classification head, and a matched frozen
+encoder control. No real fine-tuning run or result is included with this addition.
+See [FINETUNE.md](FINETUNE.md) for offline checks, transfer/setup instructions,
+training commands, checkpoint requirements and the exact frozen parameter scope.
