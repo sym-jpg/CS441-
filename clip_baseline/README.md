@@ -241,10 +241,14 @@ Aspect ratio is a proxy for composition. Style, subjects, backgrounds,
 transparency, and compression history can still affect scores. Inpainting
 has the lowest recall of the two AI subtypes.
 
-## Last-block fine-tuning (implementation only)
+## Last-block fine-tuning: first paired experiment
 
 A separate PyTorch training entry point now supports fine-tuning only the final
 visual Transformer block plus a linear classification head, and a matched frozen
-encoder control. No real fine-tuning run or result is included with this addition.
+encoder control. Both modes have now completed a five-epoch run on an RTX 3060
+Laptop GPU. Fine-tuning increased validation accuracy from 75.5% to 76.5% and
+AUROC from 0.7960 to 0.8347, correcting 15 errors while introducing 13 new ones.
+Robustness effects were mixed; no independent-test superiority is established.
+See the [English experiment report](../results/clip_last_block_seed42/README.md).
 See [FINETUNE.md](FINETUNE.md) for offline checks, transfer/setup instructions,
 training commands, checkpoint requirements and the exact frozen parameter scope.

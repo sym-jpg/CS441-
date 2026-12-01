@@ -345,3 +345,10 @@ no independent-test performance or statistical significance is claimed. Image fo
 and watermarks may be shortcuts. Common preprocessing does not erase them. Artist-level
 links and full upstream content identity beyond the 15 checked samples are unverified.
 The data is small and inpainting remains difficult, especially for the ResNet model.
+
+## CLIP last-block fine-tuning results
+
+The first matched frozen-head versus last-block fine-tuning experiment is complete.
+Validation accuracy increased from 75.5% to 76.5% (15 errors corrected, 13 new
+errors), with mixed robustness effects. See the [English experiment
+report](results/clip_last_block_seed42/README.md) for methods, metrics and limitations.

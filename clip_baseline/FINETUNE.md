@@ -1,7 +1,8 @@
 # CLIP 最后一个 block 微调
 
 本功能在原冻结 CLIP 实验上新增独立入口；原 `python -m clip_baseline` 不变。
-此处只提供代码与离线合成测试，没有真实训练结果。默认超参数是初始配置，不是已验证的最优值。
+首轮两组真实实验已完成，见 [英文结果总结](../results/clip_last_block_seed42/README.md)。
+默认超参数是初始配置，不是已验证的最优值。
 
 ## 方法与比较范围
 
@@ -95,7 +96,7 @@ python -m clip_baseline.finetune predict --device cuda \
   --model outputs/clip_last_block_seed42/last.pt --image /path/to/example.png
 ```
 
-合成 CPU 测试已在开发机验证；尚未在 Linux/CUDA 上实际训练。
+合成 CPU 测试已在开发机验证；两组五轮实验也已在 Linux/CUDA 的 RTX 3060 Laptop GPU 上完成。
 
 ## 转移到 Windows / RTX 3060 笔记本
 
