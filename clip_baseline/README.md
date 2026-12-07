@@ -35,7 +35,7 @@ encoding. The ResNet50 pipeline resizes the shorter edge to 232, center-crops
 to 224×224, and uses ImageNet normalization. The full-image CLIP view preserves
 the edges of the original composition.
 [CLIP preprocessing](images.py) ·
-[ResNet50 preprocessing](../artwork_classifier/extract_resnet.py)
+[ResNet50 preprocessing](../legacy/artwork_classifier/extract_resnet.py)
 
 All JPEG re-encoding happens in memory. The canonical view applies the same
 JPEG Q90 round trip to both original formats. Existing JPEG artifacts can
@@ -243,12 +243,69 @@ has the lowest recall of the two AI subtypes.
 
 ## Last-block fine-tuning: first paired experiment
 
-A separate PyTorch training entry point now supports fine-tuning only the final
-visual Transformer block plus a linear classification head, and a matched frozen
-encoder control. Both modes have now completed a five-epoch run on an RTX 3060
+A separate PyTorch training entry point supports fine-tuning the final visual
+Transformer block and a logistic regression head, with a matched frozen encoder
+control. Both modes completed a five-epoch run on an RTX 3060
 Laptop GPU. Fine-tuning increased validation accuracy from 75.5% to 76.5% and
 AUROC from 0.7960 to 0.8347, correcting 15 errors while introducing 13 new ones.
 Robustness effects were mixed; no independent-test superiority is established.
 See the [English experiment report](../results/clip_last_block_seed42/README.md).
 See [FINETUNE.md](FINETUNE.md) for offline checks, transfer/setup instructions,
 training commands, checkpoint requirements and the exact frozen parameter scope.
+
+## SVM head on fine-tuned CLIP
+
+Start with the final `last.pt` from a `last-block` run on the official seed-42
+split. The SVM runner restores the fine-tuned block into ViT-B/32, freezes the
+encoder, and extracts the same L2-normalized embeddings from all four training
+views. It fits a linear SVC with fixed `C=1`. Each original's training weight
+is divided across its four views. Official validation uses the canonical Q90
+view, with the four alternate views scored for the paired stress tests. AI is
+predicted at a signed SVM margin of zero or above. AUROC uses the raw margins.
+
+### Official validation results
+
+The checkpoint from the team's RTX 3060 run was unavailable in this checkout.
+This run reproduced the last-block fine-tuning on CPU with seed 42, five epochs,
+batch size 8, and the recorded AdamW settings. Both heads below use the same
+reproduced final-epoch encoder and the same 200 canonical validation images.
+
+The PyTorch logistic regression head uses one linear logit, binary cross-entropy
+with logits during training, and a sigmoid at inference. It was trained jointly
+with the final visual block. The earlier scikit-learn logistic regression
+baseline fitted its head on embeddings from a fully frozen CLIP encoder.
+
+| Head | Accuracy / balanced accuracy | AUROC | AI precision | AI recall | AI F1 | Human FPR | Inpainting recall | Text-to-image recall |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| PyTorch logistic regression (BCE) | 77.00% | 0.8353 | 85.53% | 65.00% | 73.86% | 11.00% | 40.00% | 90.00% |
+| Linear SVM | 76.00% | 0.8196 | 79.55% | 70.00% | 74.47% | 18.00% | 48.00% | 92.00% |
+
+The SVM detected five more AI images and flagged seven more human images as AI.
+The SVM confusion matrix was `[[82, 18], [30, 70]]`, with true rows and
+predicted columns in `[Human, AI]` order. The head fit used 3,200 training
+embeddings and took 0.06 s after 112.64 s of CPU feature extraction. The five
+validation views took 44.83 s to extract, score, and summarize. All five sets of
+metrics were recomputed from the saved predictions.
+
+### Reproduce last-block fine-tuning and SVM
+
+Use a fresh output path. To reproduce both stages on CPU, run the commands
+below from the repository root. If you have a completed last-block checkpoint
+from the official split, pass its `last.pt` to the SVM commands.
+
+```powershell
+python -m clip_baseline.finetune train --mode last-block --device cpu --seed 42 --epochs 5 --batch-size 8 --workers 0 --output outputs/reproduction/clip_last_block_svm_encoder_seed42
+python -m clip_baseline.svm train --device cpu --batch-size 8 --checkpoint outputs/reproduction/clip_last_block_svm_encoder_seed42/last.pt --output outputs/reproduction/clip_last_block_svm_seed42
+python -m clip_baseline.svm predict --device cpu --checkpoint outputs/reproduction/clip_last_block_svm_encoder_seed42/last.pt --model outputs/reproduction/clip_last_block_svm_seed42/model.joblib --image path/to/image.png
+```
+
+The completed local run stores the checkpoint at
+`outputs/clip_last_block_svm_encoder_seed42/last.pt` and the SVM artifacts in
+`outputs/clip_last_block_svm_seed42/`. That directory contains the fitted
+`model.joblib`, `metrics.json`, and `predictions.csv` with signed margins and
+predicted labels for the five validation views. The model records the checkpoint
+hash and checks it at prediction time. Load only trusted joblib files.
+
+To compare frozen CLIP + logistic regression, last-block CLIP + logistic
+regression, and last-block CLIP + linear SVM on the same independent test set,
+use the [shared test workflow](../test_workflow/README.md#compare-the-three-clip-models).

@@ -83,7 +83,22 @@ def image_views(path, views):
         return result
 
 
-class ClipEncoder:
+class ImageEncoder:
+    def __init__(self, visual, transform, device):
+        self.device = device
+        self.visual = visual.requires_grad_(False).eval().to(device)
+        self.transform = transform
+
+    def encode(self, images):
+        import torch
+
+        pixels = torch.stack([self.transform(image) for image in images])
+        with torch.inference_mode():
+            features = self.visual(pixels.to(self.device)).float()
+            return torch.nn.functional.normalize(features, dim=1).cpu().numpy()
+
+
+class ClipEncoder(ImageEncoder):
     def __init__(self, device, cache_dir):
         import torch
 
@@ -96,17 +111,8 @@ class ClipEncoder:
             device = "cuda" if torch.cuda.is_available() else "cpu"
         if device == "cuda" and not torch.cuda.is_available():
             raise ValueError("CUDA is unavailable. Use --device cpu or install a CUDA-enabled PyTorch build.")
-        model, self.transform = clip.load(BACKBONE, device="cpu", jit=False, download_root=str(cache_dir))
-        self.device = torch.device(device)
-        self.visual = model.visual.requires_grad_(False).eval().to(self.device)
-
-    def encode(self, images):
-        import torch
-
-        pixels = torch.stack([self.transform(image) for image in images])
-        with torch.inference_mode():
-            features = self.visual(pixels.to(self.device)).float()
-            return torch.nn.functional.normalize(features, dim=1).cpu().numpy()
+        model, transform = clip.load(BACKBONE, device="cpu", jit=False, download_root=str(cache_dir))
+        super().__init__(model.visual, transform, torch.device(device))
 
 
 def extract(encoder, paths, views, batch_size):

@@ -16,6 +16,7 @@ from clip_baseline.images import (IMAGE_CONFIG, ClipEncoder, VALIDATION_VIEWS, i
 
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
+MODEL_TYPES = ("clip_json", "clip_checkpoint", "clip_svm", "legacy_joblib")
 
 
 def parse_model(value):
@@ -24,10 +25,16 @@ def parse_model(value):
         name, kind, path = value.split("=", 2)
     except ValueError as error:
         raise argparse.ArgumentTypeError("Expected NAME=TYPE=PATH") from error
-    if not name or not path or kind not in {"clip_json", "clip_checkpoint", "legacy_joblib"}:
-        raise argparse.ArgumentTypeError(
-            "Model type must be clip_json, clip_checkpoint, or legacy_joblib")
+    if not name or not path or kind not in MODEL_TYPES:
+        raise argparse.ArgumentTypeError("Expected NAME=TYPE=PATH with type " + ", ".join(MODEL_TYPES))
     return {"name": name, "kind": kind, "path": Path(path)}
+
+
+def parse_checkpoint(value):
+    name, _, path = value.partition("=")
+    if not name or not path:
+        raise argparse.ArgumentTypeError("Expected NAME=PATH")
+    return name, Path(path)
 
 
 def collect_images(test_dir):
@@ -79,44 +86,44 @@ def _batches(rows, view, batch_size):
         yield batch, _load_images([row["path"] for row in batch], view)
 
 
+def score_embeddings(encoder, rows, batch_size, score, threshold):
+    result = {}
+    for view in VALIDATION_VIEWS:
+        chunks = [score(encoder.encode(images)) for _, images in _batches(rows, view, batch_size)]
+        result[view] = (np.concatenate(chunks), threshold)
+    return result
+
+
 def score_clip_json(model_path, rows, device, cache_dir, batch_size):
-    from scipy.special import expit
+    from clip_baseline.__main__ import ai_scores
 
     model = json.loads(model_path.read_text(encoding="utf-8"))
     if model.get("image_config") != IMAGE_CONFIG:
         raise ValueError(f"CLIP model preprocessing does not match clip_baseline: {model_path}")
     encoder = ClipEncoder(device, cache_dir)
-    coefficients = np.asarray(model["coefficients"], dtype=np.float32)
     threshold = float(model["classifier"]["threshold"])
-    result = {}
-    for view in VALIDATION_VIEWS:
-        scores = []
-        for _, images in _batches(rows, view, batch_size):
-            embeddings = encoder.encode(images)
-            scores.extend(expit(embeddings @ coefficients + model["intercept"]).tolist())
-        result[view] = (np.asarray(scores), threshold)
-    return result
+    return score_embeddings(encoder, rows, batch_size, lambda features: ai_scores(model, features), threshold)
 
 
 def score_clip_checkpoint(checkpoint_path, rows, device, cache_dir, batch_size):
     import torch
-    from clip_baseline.finetune import ClipClassifier, load_backbone, restore_checkpoint
+    from clip_baseline.finetune import ClipClassifier, load_backbone, restore_checkpoint, score_views
 
-    payload = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    payload = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     visual, transform = load_backbone(cache_dir)
-    classifier = ClipClassifier(visual, mode=payload["mode"])
-    restore_checkpoint(classifier, payload)
     resolved_device = resolve_device(device, torch)
-    classifier.eval().to(resolved_device)
-    result = {}
-    with torch.inference_mode():
-        for view in VALIDATION_VIEWS:
-            scores = []
-            for _, images in _batches(rows, view, batch_size):
-                pixels = torch.stack([transform(image) for image in images]).to(resolved_device)
-                scores.extend(torch.sigmoid(classifier(pixels)).cpu().numpy().tolist())
-            result[view] = (np.asarray(scores), float(payload["threshold"]))
-    return result
+    classifier = ClipClassifier(visual, mode=payload["mode"]).to(resolved_device)
+    restore_checkpoint(classifier, payload)
+    paths = [row["path"] for row in rows]
+    scores = score_views(classifier, transform, paths, rows, resolved_device, batch_size, workers=0)
+    return {view: (values, float(payload["threshold"])) for view, values in scores.items()}
+
+
+def score_clip_svm(model_path, checkpoint_path, rows, device, cache_dir, batch_size):
+    from clip_baseline.svm import SVM_THRESHOLD, load_svm
+
+    head, encoder = load_svm(model_path, checkpoint_path, cache_dir, device)
+    return score_embeddings(encoder, rows, batch_size, head.decision_function, SVM_THRESHOLD)
 
 
 def resolve_device(name, torch):
@@ -181,6 +188,12 @@ def evaluate(test_dir, models, output, device="auto", cache_dir=Path("data/cache
     for spec in models:
         if not spec["path"].is_file():
             raise FileNotFoundError(f"Model file not found: {spec['path']}")
+        if spec["kind"] == "clip_svm":
+            checkpoint = spec.get("checkpoint")
+            if checkpoint is None:
+                raise ValueError(f"Missing --clip-svm-checkpoint for {spec['name']}")
+            if not checkpoint.is_file():
+                raise FileNotFoundError(f"CLIP SVM checkpoint not found: {checkpoint}")
     rows = collect_images(test_dir)
     all_scores = {}
     for spec in models:
@@ -189,6 +202,8 @@ def evaluate(test_dir, models, output, device="auto", cache_dir=Path("data/cache
             values = score_clip_json(spec["path"], rows, device, cache_dir, batch_size)
         elif spec["kind"] == "clip_checkpoint":
             values = score_clip_checkpoint(spec["path"], rows, device, cache_dir, batch_size)
+        elif spec["kind"] == "clip_svm":
+            values = score_clip_svm(spec["path"], spec["checkpoint"], rows, device, cache_dir, batch_size)
         else:
             values = score_legacy_joblib(spec["path"], rows, batch_size, device)
         all_scores[spec["name"]] = values
@@ -198,12 +213,14 @@ def evaluate(test_dir, models, output, device="auto", cache_dir=Path("data/cache
     labels = np.asarray([row["label"] for row in rows])
     for spec in models:
         model_name = spec["name"]
-        report["models"][model_name] = {"kind": spec["kind"], "path": str(spec["path"]), "views": {}}
+        model_report = {"kind": spec["kind"], "path": str(spec["path"]), "views": {}}
+        if spec["kind"] == "clip_svm":
+            model_report["checkpoint"] = str(spec["checkpoint"])
+        report["models"][model_name] = model_report
         for view in VALIDATION_VIEWS:
             scores, threshold = all_scores[model_name][view]
             predictions = (scores >= threshold).astype(int)
-            report["models"][model_name]["views"][view] = metrics(labels, predictions, scores)
-            report["models"][model_name]["views"][view]["threshold"] = float(threshold)
+            model_report["views"][view] = {**metrics(labels, predictions, scores), "threshold": float(threshold)}
             for i, row in enumerate(rows):
                 prediction_rows.append({"sample_id": row["sample_id"], "source_path": row["source_path"],
                                         "true_label": row["label"], "true_class": row["class_name"],
@@ -229,12 +246,21 @@ def main(argv=None):
                         help="New output directory for predictions and metrics")
     parser.add_argument("--model", action="append", type=parse_model, required=True,
                         metavar="NAME=TYPE=PATH", help="Repeat for each model")
+    parser.add_argument("--clip-svm-checkpoint", action="append", default=[], type=parse_checkpoint,
+                        metavar="NAME=PATH", help="Pair a clip_svm model name with its fine-tuned last.pt")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--cache-dir", type=Path, default=Path("data/cache/clip"))
     parser.add_argument("--batch-size", type=int, default=16)
     args = parser.parse_args(argv)
     if args.batch_size < 1:
         parser.error("--batch-size must be positive")
+    svm_models = {spec["name"]: spec for spec in args.model if spec["kind"] == "clip_svm"}
+    for name, checkpoint in args.clip_svm_checkpoint:
+        if name not in svm_models:
+            parser.error(f"--clip-svm-checkpoint references an unknown clip_svm model: {name}")
+        if "checkpoint" in svm_models[name]:
+            parser.error(f"Duplicate --clip-svm-checkpoint for {name}")
+        svm_models[name]["checkpoint"] = checkpoint
     try:
         report = evaluate(args.test_dir, args.model, args.output, args.device,
                           args.cache_dir, args.batch_size)

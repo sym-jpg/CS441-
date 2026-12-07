@@ -3,8 +3,8 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from artwork_classifier.dataset import CATEGORIES
-from artwork_classifier.evaluation import evaluate
+from artwork_classifier_refactor.artwork_classifier.config import CATEGORIES
+from artwork_classifier_refactor.artwork_classifier.evaluation.metrics import evaluate
 
 CATEGORY_SHARE = {"real": 0.5, "inpainting": 0.25, "text2image": 0.25}
 FRAMING = {"close_up", "upper_body", "full_body", "other"}
@@ -86,10 +86,10 @@ def training_weights(rows, annotations):
     }
 
 
-def metrics(rows, scores):
+def metrics(rows, scores, threshold=THRESHOLD):
     labels = np.array([int(row["label"]) for row in rows])
     categories = [row["category"] for row in rows]
-    predictions = scores >= THRESHOLD
+    predictions = scores >= threshold
     human = labels == 0
     ai = labels == 1
     result = {"count": len(rows), "human_count": int(human.sum()), "ai_count": int(ai.sum())}
@@ -130,41 +130,43 @@ def dataset_audit(train, validation, annotations):
     return report
 
 
-def grouped_metrics(rows, scores, values):
+def grouped_metrics(rows, scores, values, threshold=THRESHOLD):
     groups = defaultdict(list)
     for index, value in enumerate(values):
         groups[value].append(index)
-    return {value: metrics([rows[i] for i in indexes], scores[indexes])
+    return {value: metrics([rows[i] for i in indexes], scores[indexes], threshold)
             for value, indexes in sorted(groups.items())}
 
 
-def validation_audit(rows, scores_by_view, annotations):
+def validation_audit(rows, scores_by_view, annotations, *, threshold=THRESHOLD):
     canonical = scores_by_view["canonical"]
     report = {
-        "canonical": metrics(rows, canonical),
-        "by_original_format": grouped_metrics(rows, canonical, [row["format"] for row in rows]),
-        "by_aspect": grouped_metrics(rows, canonical, [aspect(row) for row in rows]),
+        "canonical": metrics(rows, canonical, threshold),
+        "by_original_format": grouped_metrics(rows, canonical, [row["format"] for row in rows], threshold),
+        "by_aspect": grouped_metrics(rows, canonical, [aspect(row) for row in rows], threshold),
         "paired_stress_tests": {},
     }
     if annotations is not None:
         labels = [annotations.get(row["sample_id"], ("unlabeled", "unlabeled")) for row in rows]
-        report["by_framing"] = grouped_metrics(rows, canonical, [framing for framing, _ in labels])
-        report["by_background"] = grouped_metrics(rows, canonical, [background for _, background in labels])
-        report["by_composition"] = grouped_metrics(rows, canonical, [composition(row, annotations) for row in rows])
+        report["by_framing"] = grouped_metrics(rows, canonical, [framing for framing, _ in labels], threshold)
+        report["by_background"] = grouped_metrics(rows, canonical, [background for _, background in labels], threshold)
+        report["by_composition"] = grouped_metrics(
+            rows, canonical, [composition(row, annotations) for row in rows], threshold
+        )
 
     categories = np.array([row["category"] for row in rows])
     formats = np.array([row["format"] for row in rows])
     for view, scores in scores_by_view.items():
         if view == "canonical":
             continue
-        flips = (scores >= THRESHOLD) != (canonical >= THRESHOLD)
+        flips = (scores >= threshold) != (canonical >= threshold)
         changed = np.abs(scores - canonical)
         report["paired_stress_tests"][view] = {
-            "metrics": metrics(rows, scores),
+            "metrics": metrics(rows, scores, threshold),
             "flip_rate": float(flips.mean()),
             "mean_absolute_ai_score_change": float(changed.mean()),
             "flip_rate_by_category": {c: float(flips[categories == c].mean()) for c in sorted(set(categories))},
-            "by_original_format": grouped_metrics(rows, scores, formats.tolist()),
+            "by_original_format": grouped_metrics(rows, scores, formats.tolist(), threshold),
         }
 
     by_source = defaultdict(lambda: defaultdict(list))

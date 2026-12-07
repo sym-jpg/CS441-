@@ -210,10 +210,11 @@ never changes.
 ## Aligned legacy training and independent test evaluation
 
 [`artwork_classifier_refactor_clip_aligned`](artwork_classifier_refactor_clip_aligned/README.md)
-trains the old pixel/ResNet families with CLIP's training views and matching
-preprocessing. [`test_workflow`](test_workflow/README.md) evaluates multiple
-CLIP and legacy model bundles against one independent `AI/` + `real/` test set,
-with paired predictions and per-view metrics.
+trains the old pixel/ResNet families with CLIP's canonical preprocessing.
+[`test_workflow`](test_workflow/README.md) evaluates frozen CLIP + logistic
+regression, last-block CLIP + logistic regression, last-block CLIP + SVM, and
+legacy model bundles against one independent `AI/` + `real/` test set, with
+paired predictions and per-view metrics.
 
 ## Setup
 
