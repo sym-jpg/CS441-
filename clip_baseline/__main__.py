@@ -133,7 +133,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     audit_parser = commands.add_parser("audit", help="audit format and content imbalance using manifest metadata")
     train_parser = commands.add_parser("train", help="fit on the official training split and score official validation")
-    predict_parser = commands.add_parser("predict", help="score a single JPEG or PNG using the saved head")
+    predict_parser = commands.add_parser("predict", help="score a single image using the saved head")
     for command in (audit_parser, train_parser):
         command.add_argument("--root", type=Path, default=PROJECT, help="base path for manifest image paths")
         command.add_argument("--manifest", type=Path, default=PROJECT / "data/manifests/dataset.csv")

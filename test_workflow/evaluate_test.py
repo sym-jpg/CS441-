@@ -1,8 +1,8 @@
-"""Evaluate multiple CLIP and legacy models on one AI/real test set."""
+"""Evaluate multiple CLIP and legacy models on one labeled test set."""
 import argparse
-import csv
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 import joblib
@@ -12,11 +12,12 @@ from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
                              confusion_matrix, f1_score, precision_score,
                              recall_score, roc_auc_score)
 
-from clip_baseline.images import (IMAGE_CONFIG, ClipEncoder, VALIDATION_VIEWS, image_views)
+from artwork_classifier_refactor.artwork_classifier.data.io import write_csv
+from clip_baseline.images import (IMAGE_CONFIG, IMAGE_SUFFIXES, ClipEncoder, VALIDATION_VIEWS, image_views)
 
 
-IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
 MODEL_TYPES = ("clip_json", "clip_checkpoint", "clip_svm", "legacy_joblib")
+FOLDER_LABELS = {"AI": 1, "inpainting": 1, "real": 0}
 
 
 def parse_model(value):
@@ -38,12 +39,14 @@ def parse_checkpoint(value):
 
 
 def collect_images(test_dir):
-    """Read files below AI/ and real/, validating class folders and formats."""
+    """Label images by their top-level folder, treating inpainting as AI."""
     rows = []
-    for folder, label in (("AI", 1), ("real", 0)):
-        class_dir = next((p for p in test_dir.iterdir()
-                          if p.is_dir() and p.name.casefold() == folder.casefold()), None)
+    class_dirs = {p.name.casefold(): p for p in test_dir.iterdir() if p.is_dir()}
+    for folder, label in FOLDER_LABELS.items():
+        class_dir = class_dirs.get(folder.casefold())
         if class_dir is None:
+            if folder == "inpainting":
+                continue
             raise FileNotFoundError(f"Missing required test folder: {test_dir / folder}")
         for path in sorted(class_dir.rglob("*"), key=lambda p: p.as_posix().casefold()):
             if not path.is_file():
@@ -54,9 +57,9 @@ def collect_images(test_dir):
             sample_id = hashlib.sha256(relative.encode("utf-8")).hexdigest()[:20]
             rows.append({"sample_id": sample_id,
                          "source_path": relative, "path": path, "label": label,
-                         "class_name": "AI" if label else "real"})
+                         "class_name": "AI" if label else "real", "source_folder": folder})
     if not any(row["label"] == 0 for row in rows) or not any(row["label"] == 1 for row in rows):
-        raise ValueError("Test set must contain at least one image in each class folder")
+        raise ValueError("Test set must contain at least one image for each binary label")
     return rows
 
 
@@ -74,6 +77,17 @@ def metrics(labels, predictions, scores):
         "real_false_positive_rate": float(fp / (tn + fp)) if tn + fp else None,
         "confusion_matrix_true_rows_predicted_columns_real_ai": matrix.tolist(),
     }
+
+
+def folder_metrics(folders, predictions):
+    breakdown = {}
+    for folder, label in FOLDER_LABELS.items():
+        selected = predictions[folders == folder]
+        if selected.size:
+            rate_key = "ai_recall" if label else "real_false_positive_rate"
+            breakdown[folder] = {"count": int(selected.size), "predicted_ai_count": int(selected.sum()),
+                                 rate_key: float(selected.mean())}
+    return breakdown
 
 
 def _load_images(paths, view):
@@ -209,7 +223,19 @@ def evaluate(test_dir, models, output, device="auto", cache_dir=Path("data/cache
         all_scores[spec["name"]] = values
 
     output.mkdir(parents=True)
-    prediction_rows, report = [], {"test_dir": str(test_dir), "views": list(VALIDATION_VIEWS), "models": {}}
+    prediction_rows = []
+    labeled_images = [
+        {"sample_id": row["sample_id"], "source_path": row["source_path"], "source_folder": row["source_folder"],
+         "true_label": row["label"], "true_class": row["class_name"]}
+        for row in rows
+    ]
+    folders = np.asarray([row["source_folder"] for row in rows])
+    report = {
+        "test_dir": str(test_dir),
+        "source_folder_counts": dict(Counter(row["source_folder"] for row in rows)),
+        "views": list(VALIDATION_VIEWS),
+        "models": {},
+    }
     labels = np.asarray([row["label"] for row in rows])
     for spec in models:
         model_name = spec["name"]
@@ -220,28 +246,28 @@ def evaluate(test_dir, models, output, device="auto", cache_dir=Path("data/cache
         for view in VALIDATION_VIEWS:
             scores, threshold = all_scores[model_name][view]
             predictions = (scores >= threshold).astype(int)
-            model_report["views"][view] = {**metrics(labels, predictions, scores), "threshold": float(threshold)}
-            for i, row in enumerate(rows):
-                prediction_rows.append({"sample_id": row["sample_id"], "source_path": row["source_path"],
-                                        "true_label": row["label"], "true_class": row["class_name"],
+            model_report["views"][view] = {
+                **metrics(labels, predictions, scores),
+                "threshold": float(threshold),
+                "by_source_folder": folder_metrics(folders, predictions),
+            }
+            for i, row in enumerate(labeled_images):
+                prediction_rows.append({**row,
                                         "model": model_name, "view": view,
                                         "score": float(scores[i]), "threshold": float(threshold),
                                         "prediction": int(predictions[i]),
                                         "predicted_class": "AI" if predictions[i] else "real"})
     report_path = output / "metrics.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    prediction_path = output / "predictions.csv"
-    with prediction_path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(prediction_rows[0]))
-        writer.writeheader()
-        writer.writerows(prediction_rows)
+    write_csv(output / "labels.csv", labeled_images, list(labeled_images[0]))
+    write_csv(output / "predictions.csv", prediction_rows, list(prediction_rows[0]))
     return report
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--test-dir", type=Path, required=True,
-                        help="Directory containing AI/ and real/ subfolders")
+                        help="Directory containing AI/, real/, and optionally inpainting/ subfolders")
     parser.add_argument("--output", type=Path, required=True,
                         help="New output directory for predictions and metrics")
     parser.add_argument("--model", action="append", type=parse_model, required=True,

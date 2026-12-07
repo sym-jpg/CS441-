@@ -1,8 +1,8 @@
 # Shared CLIP and legacy test evaluation
 
 This small, flat folder provides one test-set runner for models produced by the
-CLIP and legacy refactor workflows. It reads the same `AI/` and `real/` images
-for every model and applies the five image views defined by
+CLIP and legacy refactor workflows. It reads the same labeled images for every
+model and applies the five image views defined by
 `clip_baseline/images.py`: `canonical`, `jpeg70`, `center_crop`, `lossless`, and
 `jpeg_history`.
 
@@ -13,14 +13,19 @@ test_workflow/
   README.md
 ```
 
-The input directory must contain JPEG or PNG files in both class folders. The
-folder names are case-insensitive; nested image folders are allowed.
+Place the team's independent test images under `data/raw/independent_test/`.
+The runner accepts JPEG, PNG, WebP, and AVIF. Use a Pillow build with AVIF
+decoding for AVIF inputs. Folder names are case-insensitive, and nested image
+folders are allowed.
 
 ```text
-path/to/test-set/
-  AI/
-  real/
+data/raw/independent_test/
+  AI/          # label 1
+  inpainting/  # label 1
+  real/        # label 0
 ```
+
+The runner also supports the original two-folder layout with `AI/` and `real/`.
 
 ## Model formats
 
@@ -36,27 +41,29 @@ Pass `--model` once for each model to evaluate. Supported model types:
 The SVM runner verifies the exact checkpoint hash saved with the head. Pair
 each `clip_svm` name with its own checkpoint and load only trusted joblib files.
 
-## Compare the three CLIP models
+## Compare the five models
 
-Run from the repository root. This example uses the reproduced last-block
-checkpoint for both fine-tuned heads. Use the same checkpoint for a comparison
-that varies only the head. Give every model a unique short name.
+Run from the repository root. This example compares all three CLIP models and
+the two CLIP-aligned RBF SVMs. The two fine-tuned heads share the reproduced
+last-block encoder. Give each model a unique short name.
 
 ```powershell
 python -m test_workflow `
-  --test-dir path/to/test-set `
+  --test-dir data/raw/independent_test `
   --output outputs/test_comparison `
   --device auto `
   --model clip_frozen_logistic=clip_json=outputs/clip_baseline_full/model.json `
   --model clip_last_block_logistic=clip_checkpoint=outputs/clip_last_block_svm_encoder_seed42/last.pt `
   --model clip_last_block_svm=clip_svm=outputs/clip_last_block_svm_seed42/model.joblib `
-  --clip-svm-checkpoint clip_last_block_svm=outputs/clip_last_block_svm_encoder_seed42/last.pt
+  --clip-svm-checkpoint clip_last_block_svm=outputs/clip_last_block_svm_encoder_seed42/last.pt `
+  --model pixel_rbf=legacy_joblib=outputs/legacy_clip_aligned/pixel_rbf/model.joblib `
+  --model resnet_rbf=legacy_joblib=outputs/legacy_clip_aligned/resnet_rbf/model.joblib
 ```
 
-To include a Pixel or ResNet SVM, add another `--model` argument, such as
-`--model legacy_pixel_rbf=legacy_joblib=outputs/legacy_clip_aligned/pixel_rbf/model.joblib`.
 Use the [CLIP reproduction commands](../clip_baseline/README.md#reproduce-last-block-fine-tuning-and-svm)
-to create the last-block checkpoint and SVM bundle if needed.
+to create the last-block checkpoint and SVM bundle if needed. The
+[aligned legacy training workflow](../artwork_classifier_refactor_clip_aligned/README.md#run)
+can recreate the Pixel and ResNet bundles with `--families pixel_rbf resnet_rbf`.
 
 The first CLIP embedding extraction uses the existing CLIP cache and may need to
 download the pinned checkpoint. The legacy ResNet model uses the ImageNet V2
@@ -65,11 +72,13 @@ checkpoint through torchvision. Use `--device cpu` to avoid CUDA, or set
 
 ## Outputs and comparison rules
 
-`predictions.csv` contains one row per source image, model, and view. It records
-stable `sample_id`, source path, true label, score, threshold, predicted label,
-and view. `metrics.json` reports accuracy, balanced accuracy, AI precision,
-recall and F1, AUROC, real false-positive rate, and the confusion matrix for
-each model/view pair.
+`labels.csv` records one label per source image, with its ID, relative path,
+source folder, and binary class. `predictions.csv` adds the score, threshold,
+and predicted label for each model and view. `metrics.json` reports accuracy,
+balanced accuracy, AI precision, recall and F1, AUROC, real false-positive
+rate, and the confusion matrix for each model/view pair. The source-folder
+breakdown reports AI recall separately for `AI/` and `inpainting/`, and a
+false-positive rate for `real/`.
 
 The canonical view is the primary comparison. The other views show sensitivity
 to the same paired preprocessing changes. Both logistic heads use their saved

@@ -208,8 +208,8 @@ python -m clip_baseline predict --model outputs/reproduction/clip_baseline_full/
 
 The prediction command returns the class label, class name, and logistic AI
 score. To use the existing run, point `--model` at
-`outputs/clip_baseline_full/model.json`. The image can be any JPEG or PNG.
-Prediction uses the same frozen CLIP checkpoint.
+`outputs/clip_baseline_full/model.json`. Prediction accepts JPEG, PNG, WebP, and
+AVIF images and uses the same frozen CLIP checkpoint.
 
 ### Optional composition annotations
 
@@ -233,10 +233,11 @@ python -m clip_baseline train --content-labels path/to/content.csv --output outp
 
 ## Limitations
 
-The team has reused the official validation set across experiments. Independent
-test performance, statistical significance, and artist-level independence
-remain unverified. The data has no original AI JPEGs, so the paired stress
-tests measure sensitivity to added compression on the existing images.
+The team has reused the official AniPrO validation set across experiments.
+The [separate five-model test](../README.md#independent-test-results) reports
+results on 200 team-collected images. Statistical significance and artist-level
+independence remain unverified. AniPrO has no original AI JPEGs, so the paired
+validation stress tests measure sensitivity to added compression on those images.
 Aspect ratio is a proxy for composition. Style, subjects, backgrounds,
 transparency, and compression history can still affect scores. Inpainting
 has the lowest recall of the two AI subtypes.
@@ -306,6 +307,25 @@ The completed local run stores the checkpoint at
 predicted labels for the five validation views. The model records the checkpoint
 hash and checks it at prediction time. Load only trusted joblib files.
 
-To compare frozen CLIP + logistic regression, last-block CLIP + logistic
-regression, and last-block CLIP + linear SVM on the same independent test set,
-use the [shared test workflow](../test_workflow/README.md#compare-the-three-clip-models).
+## Independent test results
+
+All three CLIP models scored the same 200 team-collected images. The test set
+contains 100 human images, 87 images from the `AI/` folder, and 13 inpainting
+images. The table reports the canonical JPEG Q90 view at the saved decision
+thresholds. The two last-block heads use the same reproduced CLIP encoder.
+
+| Model | Accuracy / balanced accuracy | AUROC | AI recall | Human FPR | Inpainting recall |
+|---|---:|---:|---:|---:|---:|
+| Frozen CLIP + logistic regression | **72.50%** | **0.7646** | **75.00%** | 30.00% | 9/13 (69.23%) |
+| Last-block CLIP + logistic regression | 72.00% | 0.7566 | 71.00% | **27.00%** | 10/13 (76.92%) |
+| Last-block CLIP + linear SVM | 70.00% | 0.7612 | 73.00% | 33.00% | 10/13 (76.92%) |
+
+The frozen model classified 145 images correctly and the last-block logistic
+model classified 144. With the same last-block encoder, the SVM detected two
+additional AI images and flagged six additional human images as AI compared
+with the logistic head.
+
+The [project comparison](../README.md#independent-test-results) includes the
+two aligned SVM baselines and artifact locations. The
+[shared test workflow](../test_workflow/README.md#compare-the-five-models)
+provides the comparison command.

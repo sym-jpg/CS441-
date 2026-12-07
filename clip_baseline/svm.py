@@ -162,7 +162,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     training = commands.add_parser("train", help="fit the SVM and evaluate official validation")
-    inference = commands.add_parser("predict", help="score a JPEG or PNG using the saved SVM")
+    inference = commands.add_parser("predict", help="score a single image using the saved SVM")
     for command in (training, inference):
         command.add_argument("--checkpoint", type=Path, required=True, help="last.pt from last-block fine-tuning")
         command.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")

@@ -4,6 +4,13 @@ import numpy as np
 from PIL import Image, ImageOps
 
 BACKBONE = "ViT-B/32"
+IMAGE_FORMATS = {
+    "JPEG": (".jpg", ".jpeg"),
+    "PNG": (".png",),
+    "WEBP": (".webp",),
+    "AVIF": (".avif",),
+}
+IMAGE_SUFFIXES = frozenset(suffix for suffixes in IMAGE_FORMATS.values() for suffix in suffixes)
 WEIGHTS_SHA256 = "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af"
 CLIP_REVISION = "d05afc436d78f1c48dc0dbf8e5980a9d471f35f6"
 SIZE = 224
@@ -65,8 +72,8 @@ def jpeg_history_view(image):
 
 def image_views(path, views):
     with Image.open(path) as source:
-        if source.format not in {"JPEG", "PNG"}:
-            raise ValueError(f"Expected a JPEG or PNG image: {path}")
+        if source.format not in IMAGE_FORMATS:
+            raise ValueError(f"Expected a JPEG, PNG, WebP, or AVIF image: {path}")
         ImageOps.exif_transpose(source, in_place=True)
         alpha = "A" in source.getbands() or "transparency" in source.info
         mode = "RGBA" if alpha else "RGB"

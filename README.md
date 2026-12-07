@@ -1,9 +1,9 @@
-# AI Artwork Classifier — completed PCA/SVM and ResNet50 experiments
+# AI Artwork Classifier
 
-Binary classification: Human=0, AI=1 combines AniPrO `inpainting` and `text2image`.
-This repository contains completed image inspection, provenance mapping, a shared
-source-disjoint split, PCA/SVM baselines, frozen ResNet50 features, CV searches,
-and official validation evaluations. It contains no independent-test results.
+The classifier assigns label 0 to human artwork and label 1 to AI artwork,
+including inpainting. The project compares pixel PCA/SVM, frozen ResNet50, and
+CLIP methods on the official AniPrO split. A separate team-collected set of 200
+images is used for the [five-model independent test](#independent-test-results).
 
 ## Official dataset and provenance
 
@@ -207,14 +207,77 @@ Historical audit hashes may name excluded local model files and earlier source/d
 versions; they record the completed run rather than a promise that documentation
 never changes.
 
-## Aligned legacy training and independent test evaluation
+## Aligned legacy training
 
 [`artwork_classifier_refactor_clip_aligned`](artwork_classifier_refactor_clip_aligned/README.md)
 trains the old pixel/ResNet families with CLIP's canonical preprocessing.
-[`test_workflow`](test_workflow/README.md) evaluates frozen CLIP + logistic
-regression, last-block CLIP + logistic regression, last-block CLIP + SVM, and
-legacy model bundles against one independent `AI/` + `real/` test set, with
-paired predictions and per-view metrics.
+The [aligned validation report](artwork_classifier_refactor_clip_aligned/RESULTS.md)
+records results on the official AniPrO split.
+
+## CLIP training and official validation
+
+All three CLIP methods used the full 800-image AniPrO training partition and
+the same 200-image official validation partition. The table reports the
+canonical JPEG Q90 validation view. The last-block logistic and SVM heads
+share the CLIP encoder from the five-epoch CPU reproduction.
+
+| Model | Accuracy / balanced accuracy | AUROC | AI recall | Human FPR | Inpainting recall | Text-to-image recall |
+|---|---:|---:|---:|---:|---:|---:|
+| Frozen CLIP + logistic regression | 75.50% | 0.8150 | 65.00% | 14.00% | 38.00% | 92.00% |
+| Last-block CLIP + logistic regression | **77.00%** | **0.8353** | 65.00% | **11.00%** | 40.00% | 90.00% |
+| Last-block CLIP + linear SVM | 76.00% | 0.8196 | **70.00%** | 18.00% | **48.00%** | 92.00% |
+
+In the CPU reproduction, weighted training binary cross-entropy fell from
+0.5737 in epoch 1 to 0.0646 in epoch 5. The linear SVM was then fitted to
+3,200 embeddings from four views of the 800 training images. The
+[CLIP README](clip_baseline/README.md#svm-head-on-fine-tuned-clip) describes the
+saved runs and reproduction commands.
+
+The earlier RTX 3060 experiment used the same PyTorch head and training
+settings in both runs. Official validation accuracy went from 75.50% with the
+frozen encoder to 76.50% with last-block fine-tuning. Fine-tuning corrected
+15 errors and introduced 13 new ones. See the
+[paired experiment report](results/clip_last_block_seed42/README.md).
+
+## Independent test results
+
+The team collected 200 images for a separate test set under
+`data/raw/independent_test/`. The folder determines the binary label. The
+`real/` folder contains 100 human images (label 0). The `AI/` and
+`inpainting/` folders contain 87 and 13 images, respectively (label 1).
+SHA-256 checks found zero byte-identical matches with the original AniPrO
+dataset and zero byte-identical duplicates within the test set.
+
+The five models were evaluated on CPU using their existing classifiers and
+thresholds. The two last-block CLIP heads use the same reproduced encoder.
+The aligned Pixel and ResNet SVMs were refitted on the original 800 AniPrO
+training images before testing. All models scored the same images under five
+preprocessing views. The table reports the canonical full-image JPEG Q90
+view. Accuracy equals balanced accuracy because the binary classes each have
+100 images.
+
+| Model | Accuracy / balanced accuracy | AI precision | AI recall | AI F1 | AUROC | Human FPR | Inpainting recall |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Frozen CLIP + logistic regression | **72.50%** | 71.43% | **75.00%** | **73.17%** | **0.7646** | 30.00% | 9/13 (69.23%) |
+| Last-block CLIP + logistic regression | 72.00% | **72.45%** | 71.00% | 71.72% | 0.7566 | **27.00%** | **10/13 (76.92%)** |
+| Last-block CLIP + linear SVM | 70.00% | 68.87% | 73.00% | 70.87% | 0.7612 | 33.00% | **10/13 (76.92%)** |
+| CLIP-aligned Pixel PCA50 + RBF SVM | 56.50% | 57.14% | 52.00% | 54.45% | 0.5698 | 39.00% | 3/13 (23.08%) |
+| CLIP-aligned ResNet50 + RBF SVM | 53.50% | 55.22% | 37.00% | 44.31% | 0.6007 | 30.00% | 2/13 (15.38%) |
+
+Frozen CLIP and last-block CLIP with logistic regression classified 145 and
+144 images correctly, respectively. The last-block logistic model flagged 27
+human images as AI, compared with 30 for the frozen baseline, and detected one
+more inpainting example. With the same fine-tuned encoder, the SVM detected
+two more AI images than the logistic head and flagged six additional human
+images as AI. The inpainting subset contains 13 images, so each image accounts
+for about 7.7 percentage points of its recall.
+
+The local results are in `outputs/independent_test_five_models_200/` and
+include `labels.csv`, `predictions.csv`, and `metrics.json`. The metrics
+for all 25 model/view combinations were recomputed from 5,000 saved prediction
+rows. Git ignores the raw test images and local outputs. The
+[test workflow](test_workflow/README.md#compare-the-five-models) documents the
+folder layout and comparison command.
 
 ## Setup
 
@@ -341,23 +404,15 @@ set has been reused and is not final-test evidence.
 .venv/Scripts/python.exe -m artwork_classifier.model_diagnostics --model outputs/reproduction/baseline/model.joblib --output-dir outputs/reproduction/baseline_model_diagnostics
 ```
 
-Figures are under `reports/baseline_model_diagnostics/`. The course final evaluation
-must use a team-collected dataset; none is included yet. See
-[`docs/final_test_protocol.md`](docs/final_test_protocol.md).
+The historical figures are under `legacy/reports/baseline_model_diagnostics/`.
 
 ## Limitations
 
-The shared validation set has been evaluated in several completed experiments and is
-not an untouched final test set. Selected CV scores can be optimistic after search;
-no independent-test performance or statistical significance is claimed. Image format
-(all AI PNG versus mixed human JPEG/PNG), resolution, compression history, signatures
-and watermarks may be shortcuts. Common preprocessing does not erase them. Artist-level
-links and full upstream content identity beyond the 15 checked samples are unverified.
-The data is small and inpainting remains difficult, especially for the ResNet model.
-
-## CLIP last-block fine-tuning results
-
-The first matched frozen-head versus last-block fine-tuning experiment is complete.
-Validation accuracy increased from 75.5% to 76.5% (15 errors corrected, 13 new
-errors), with mixed robustness effects. See the [English experiment
-report](results/clip_last_block_seed42/README.md) for methods, metrics and limitations.
+The official validation set has been reused across experiments, and selected CV
+scores can be optimistic after search. The independent test results describe
+one team-collected set of 200 images. Artist-level independence and statistical
+significance remain unverified. In AniPrO, original file format correlates with
+the label because all AI images are PNG while human images include JPEG and PNG.
+Format, resolution, compression history, signatures, and watermarks may affect
+predictions. Full upstream content identity beyond the 15 checked AniPrO samples
+remains unverified.
