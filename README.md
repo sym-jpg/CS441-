@@ -207,6 +207,14 @@ Historical audit hashes may name excluded local model files and earlier source/d
 versions; they record the completed run rather than a promise that documentation
 never changes.
 
+## Aligned legacy training and independent test evaluation
+
+[`artwork_classifier_refactor_clip_aligned`](artwork_classifier_refactor_clip_aligned/README.md)
+trains the old pixel/ResNet families with CLIP's training views and matching
+preprocessing. [`test_workflow`](test_workflow/README.md) evaluates multiple
+CLIP and legacy model bundles against one independent `AI/` + `real/` test set,
+with paired predictions and per-view metrics.
+
 ## Setup
 
 PowerShell, from a fresh checkout:
