@@ -1,0 +1,75 @@
+{
+  "q90": {
+    "accuracy": 0.845,
+    "balanced_accuracy": 0.845,
+    "precision": 0.8791208791208791,
+    "recall": 0.8,
+    "f1": 0.837696335078534,
+    "human_fpr": 0.11,
+    "roc_auc": 0.9417,
+    "confusion_matrix": [
+      [
+        89,
+        11
+      ],
+      [
+        20,
+        80
+      ]
+    ],
+    "confusion_matrix_order": [
+      "Human",
+      "AI"
+    ],
+    "ai_subtypes": {
+      "text2image": {
+        "count": 100,
+        "recall": 0.8
+      }
+    },
+    "ai_recall": 0.8,
+    "human_recall": 0.89
+  },
+  "q75": {
+    "accuracy": 0.885,
+    "balanced_accuracy": 0.885,
+    "precision": 0.9230769230769231,
+    "recall": 0.84,
+    "f1": 0.8795811518324608,
+    "human_fpr": 0.07,
+    "roc_auc": 0.9456,
+    "confusion_matrix": [
+      [
+        93,
+        7
+      ],
+      [
+        16,
+        84
+      ]
+    ],
+    "confusion_matrix_order": [
+      "Human",
+      "AI"
+    ],
+    "ai_subtypes": {
+      "text2image": {
+        "count": 100,
+        "recall": 0.84
+      }
+    },
+    "ai_recall": 0.84,
+    "human_recall": 0.9299999999999999
+  },
+  "prediction_flip_rate": 0.06,
+  "flip_rate_by_class": {
+    "0": 0.04,
+    "1": 0.08
+  },
+  "runtime_seconds": {
+    "train_features": 39.23960260000604,
+    "fit": 0.23087319999467582,
+    "validation_features_shared": 22.542829800004256,
+    "scoring": 0.21872390000498854
+  }
+}

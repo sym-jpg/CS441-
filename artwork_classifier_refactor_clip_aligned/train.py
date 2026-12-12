@@ -44,7 +44,7 @@ def pixel_features(images, size):
     ])
 
 
-def collect_views(rows, root, views, family, batch_size, device, resnet_cache):
+def collect_views(rows, root, views, family, batch_size, device, resnet_cache, jpeg_quality=90):
     paths = [root / row["path"] for row in rows]
     for row, path in zip(rows, paths):
         if not path.is_file():
@@ -57,7 +57,7 @@ def collect_views(rows, root, views, family, batch_size, device, resnet_cache):
         for view in views:
             chunks = []
             for start in range(0, len(paths), batch_size):
-                images = [image_views(path, (view,))[view]
+                images = [image_views(path, (view,), jpeg_quality=jpeg_quality)[view]
                           for path in paths[start:start + batch_size]]
                 chunks.append(pixel_features(images, 64))
             output[view] = np.concatenate(chunks)
@@ -83,7 +83,7 @@ def collect_views(rows, root, views, family, batch_size, device, resnet_cache):
         for view in views:
             chunks = []
             for start in range(0, len(paths), batch_size):
-                images = [image_views(path, (view,))[view]
+                images = [image_views(path, (view,), jpeg_quality=jpeg_quality)[view]
                           for path in paths[start:start + batch_size]]
                 tensors = torch.stack([transform(image) for image in images]).to(device)
                 chunks.append(model(tensors).float().cpu().numpy())

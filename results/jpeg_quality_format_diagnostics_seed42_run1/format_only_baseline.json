@@ -1,0 +1,77 @@
+{
+  "feature": "Pillow Image.format from original bytes, not extension or transformed JPEG",
+  "estimator": "training-only empirical AI frequency per format",
+  "threshold": 0.5,
+  "unseen_format_fallback": 0.5,
+  "train_counts": {
+    "JPEG": {
+      "human": 298,
+      "ai": 0
+    },
+    "PNG": {
+      "human": 102,
+      "ai": 400
+    }
+  },
+  "empirical_ai_frequency": {
+    "JPEG": 0.0,
+    "PNG": 0.796812749003984
+  },
+  "metrics": {
+    "accuracy": 0.875,
+    "balanced_accuracy": 0.875,
+    "precision": 0.8,
+    "recall": 1.0,
+    "f1": 0.8888888888888888,
+    "human_fpr": 0.25,
+    "roc_auc": 0.875,
+    "confusion_matrix": [
+      [
+        75,
+        25
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "confusion_matrix_order": [
+      "Human",
+      "AI"
+    ],
+    "ai_subtypes": {
+      "text2image": {
+        "count": 100,
+        "recall": 1.0
+      }
+    }
+  },
+  "quality_invariant": true,
+  "interpretation": "Original-format side-channel reference; these frequencies are not SVM margins or calibrated probabilities.",
+  "subgroups": [
+    {
+      "subgroup": "JPEG human",
+      "count": 75,
+      "accuracy": 1.0,
+      "misclassification_rate": 0.0,
+      "misclassified_count": 0,
+      "mean_empirical_ai_frequency": 0.0
+    },
+    {
+      "subgroup": "PNG human",
+      "count": 25,
+      "accuracy": 0.0,
+      "misclassification_rate": 1.0,
+      "misclassified_count": 25,
+      "mean_empirical_ai_frequency": 0.7968127490039839
+    },
+    {
+      "subgroup": "PNG AI",
+      "count": 100,
+      "accuracy": 1.0,
+      "misclassification_rate": 0.0,
+      "misclassified_count": 0,
+      "mean_empirical_ai_frequency": 0.7968127490039844
+    }
+  ]
+}

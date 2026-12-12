@@ -1,0 +1,43 @@
+{
+  "status": "verified_experimental",
+  "purpose": "independent_controlled_jpeg_quality",
+  "provenance_confirmed": true,
+  "teammate_official_split": false,
+  "user_authorized_independent_split": true,
+  "seed": 42,
+  "method": "StratifiedGroupKFold first fold, followed by minimum changed-image MILP repair to exact 100/100 validation; seeded tiny tie-breaking costs",
+  "manifest_sha256": "55da56976184bdf4005006049c5a5ac1a8c02dd797e4c5f36992ea8d9e86be10",
+  "split_sha256": "9fc94cc268dc944e25b65f83074112d9b90915055aac41c479a3aba817d0ff5e",
+  "image_verification_file": "image_verification.csv",
+  "image_verification_sha256": "e0ec030fa800ecad90e25f6346a6b2ac39e20a73c4af9fb1e050a17d3759a404",
+  "candidate_manifest_sha256": "55da56976184bdf4005006049c5a5ac1a8c02dd797e4c5f36992ea8d9e86be10",
+  "counts": {
+    "train/real": 400,
+    "validation/real": 100,
+    "train/text2image": 400,
+    "validation/text2image": 100
+  },
+  "cross_partition_overlap": {
+    "source_id": 0,
+    "sha256": 0,
+    "decoded_rgb_sha256": 0
+  },
+  "duplicate_file_count": 0,
+  "duplicate_decoded_rgb_count": 0,
+  "source_groups": 958,
+  "split_reproducibility_checked": true,
+  "upstream_revision": "6741e22575b54f951881161506c48cb3665135d5",
+  "upstream_content_scope": "Filename/source mapping verified for all; upstream byte/pixel identity verified for prior 15-image sample only, not all 1000.",
+  "python": "3.12.10",
+  "numpy": "1.26.4",
+  "sklearn": "1.9.1",
+  "scipy": "1.14.1",
+  "builder_sha256": "87407e8abf4b0c2bafbc23cca3abefe039fed2bbf0391aef2b20a3f947c54783",
+  "initial_validation_count": 201,
+  "initial_validation_categories": {
+    "real": 101,
+    "text2image": 100
+  },
+  "changed_image_assignments": 1,
+  "leakage_groups": 958
+}
