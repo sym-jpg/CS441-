@@ -286,7 +286,7 @@ PowerShell, from a fresh checkout:
 ```powershell
 git clone --branch baseline/pca-svm https://github.com/sym-jpg/CS441-.git
 cd CS441-
-C:/Python312/python.exe -m venv .venv
+python -m venv .venv
 .venv/Scripts/python.exe -m pip install --no-cache-dir -r requirements-lock.txt
 .venv/Scripts/python.exe -m pip check
 ```
@@ -298,11 +298,8 @@ Installation paths are machine-specific; substitute the corresponding Python exe
 On Linux/macOS use python3.12 and .venv/bin/python instead of Windows paths.
 
 Frozen extraction reused an existing Python 3.9.12 environment with torch 2.5.1+cu121,
-torchvision 0.20.1+cu121, NumPy 1.21.5 and Pillow 11.3.0. The recorded executable was:
-
-```powershell
-$extractorPython = 'E:/Program Files/anaconda/python.exe'
-```
+torchvision 0.20.1+cu121, NumPy 1.21.5 and Pillow 11.3.0. The reproduction commands
+use `$extractorPython` for a matching interpreter, configured below.
 
 If a matching extractor environment is unavailable, an optional isolated setup is:
 
@@ -405,6 +402,35 @@ set has been reused and is not final-test evidence.
 ```
 
 The historical figures are under `legacy/reports/baseline_model_diagnostics/`.
+
+## JPEG Compression Robustness and Format Bias Analysis
+
+An independent experiment used 500 human and 500 text-to-image AniPrO images,
+excluding inpainting, with a separate verified experimental split (seed 42):
+800 training and 200 validation images, balanced by class and source-disjoint.
+This is not the teammate's original split. Each model was trained separately
+at JPEG Q90 and Q75, then evaluated on both qualities with otherwise identical
+preprocessing, including 4:4:4 subsampling. The table shows matched-quality
+balanced accuracy (BA).
+
+| Model | Q90 BA | Q75 BA |
+| --- | ---: | ---: |
+| Pixel PCA100 + Linear SVM | 65.5% | 66.5% |
+| Pixel PCA50 + RBF SVM | 66.5% | 67.0% |
+| ResNet50 + RBF SVM | 87.0% | 88.5% |
+
+A training-derived format-only baseline using actual original image formats
+achieved 87.5% accuracy. The Q90-trained ResNet correctly classified 24 of 25
+originally PNG human images (96%) at Q90. Q90-trained model prediction flip
+rates under Q75 validation were 0%, 0%, and 4.5%, respectively. These findings
+provide evidence against a simple format-only classification explanation,
+but do not establish that format bias has been eliminated. Independent-test
+evaluation of these six models has not yet been completed.
+
+See the [experiment settings and reproduction commands](experiments/JPEG_QUALITY.md),
+[all twelve validation conditions](results/jpeg_quality_replacement_seed42_run1/README.md),
+and [original-format subgroup diagnostics](results/jpeg_quality_format_diagnostics_seed42_run1/README.md)
+for configurations, predictions, paired changes, runtime and limitations.
 
 ## Limitations
 

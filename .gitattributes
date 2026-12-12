@@ -4,3 +4,5 @@
 /data/splits/*.json -text whitespace=cr-at-eol
 /data/provenance/anipro/** -text whitespace=cr-at-eol
 /results/** -text whitespace=cr-at-eol
+/data/manifests/jpeg_quality_replacement_seed42/** -text whitespace=cr-at-eol
+/data/splits/jpeg_quality_replacement_seed42/** -text whitespace=cr-at-eol

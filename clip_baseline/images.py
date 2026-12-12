@@ -1,4 +1,6 @@
 from io import BytesIO
+import hashlib
+import json
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -70,7 +72,24 @@ def jpeg_history_view(image):
     return jpeg_roundtrip(letterbox(early), VIEW_QUALITY["canonical"])
 
 
-def image_views(path, views):
+def preprocessing_config(jpeg_quality=90):
+    """Return an independent, serializable configuration; historical Q90 is default."""
+    if type(jpeg_quality) is not int or not 1 <= jpeg_quality <= 100:
+        raise ValueError("JPEG quality must be an integer from 1 to 100")
+    return {**IMAGE_CONFIG, "view_jpeg_quality": {
+        **VIEW_QUALITY, "canonical": jpeg_quality, "center_crop": jpeg_quality},
+        "jpeg_history": {**JPEG_HISTORY, "final_quality": jpeg_quality},
+        "resize": "bicubic reducing_gap=2.0", "exif_transpose": True,
+        "transparency": "white", "version": 1}
+
+
+def preprocessing_key(jpeg_quality=90):
+    config = json.dumps(preprocessing_config(jpeg_quality), sort_keys=True)
+    return f"jpeg_q{jpeg_quality}_" + hashlib.sha256(config.encode()).hexdigest()[:16]
+
+
+def image_views(path, views, *, jpeg_quality=90):
+    config = preprocessing_config(jpeg_quality)
     with Image.open(path) as source:
         if source.format not in IMAGE_FORMATS:
             raise ValueError(f"Expected a JPEG, PNG, WebP, or AVIF image: {path}")
@@ -82,10 +101,15 @@ def image_views(path, views):
         result = {}
         for view in views:
             if view == "jpeg_history":
-                result[view] = jpeg_history_view(image)
+                if jpeg_quality == 90:
+                    result[view] = jpeg_history_view(image)
+                else:
+                    long_edge = min(max(image.size), JPEG_HISTORY["max_long_edge"])
+                    early = jpeg_roundtrip(resize_rgb(image, long_edge), JPEG_HISTORY["quality"], JPEG_HISTORY["subsampling"])
+                    result[view] = jpeg_roundtrip(letterbox(early), jpeg_quality)
                 continue
             pixels = letterbox(image, CROP_FRACTION) if view == "center_crop" else full
-            quality = VIEW_QUALITY[view]
+            quality = config["view_jpeg_quality"][view]
             result[view] = pixels if quality is None else jpeg_roundtrip(pixels, quality)
         return result
 

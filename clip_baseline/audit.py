@@ -57,17 +57,19 @@ def training_weights(rows, annotations):
         name, strata = "framing_background", [composition(row, annotations) for row in rows]
 
     totals = Counter(row["category"] for row in rows)
-    if set(totals) != set(CATEGORIES):
-        raise ValueError("Training must include Human, inpainting and text2image samples")
+    if set(totals) not in (set(CATEGORIES), {"real", "text2image"}):
+        raise ValueError("Training requires real/text2image, optionally with inpainting")
+    categories = tuple(c for c in CATEGORIES if c in totals)
+    shares = CATEGORY_SHARE if set(totals) == set(CATEGORIES) else {"real": 0.5, "text2image": 0.5}
     counts = category_counts(rows, strata)
-    common_mass = {stratum: min(cells[c] / totals[c] for c in CATEGORIES)
+    common_mass = {stratum: min(cells[c] / totals[c] for c in categories)
                    for stratum, cells in counts.items()}
     overlap = sum(common_mass.values())
     target = {stratum: mass / overlap if overlap else 0.0 for stratum, mass in common_mass.items()}
     # Retain class-balanced weight when some content strata lack a category.
     matched_share = sum(common_mass[stratum] > 0 for stratum in strata) / len(rows)
     weights = len(rows) * np.array([
-        CATEGORY_SHARE[row["category"]] * (
+        shares[row["category"]] * (
             matched_share * target[stratum] / counts[stratum][row["category"]]
             + (1 - matched_share) / totals[row["category"]]
         )
@@ -75,7 +77,7 @@ def training_weights(rows, annotations):
     ])
     return weights, {
         "stratified_by": name,
-        "category_shares": CATEGORY_SHARE,
+        "category_shares": shares,
         "counts": counts,
         "target_stratum_shares": target,
         "matched_strata_weight_share": matched_share,

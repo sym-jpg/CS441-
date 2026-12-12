@@ -1,0 +1,20 @@
+{
+  "pixel_baseline": {
+    "q90_fixed_model_compression_flip_rate": 0.0,
+    "q75_fixed_model_compression_flip_rate": 0.0,
+    "matched_retraining_prediction_flip_rate": 0.02,
+    "matched_balanced_accuracy_delta": 0.010000000000000009
+  },
+  "pixel_rbf": {
+    "q90_fixed_model_compression_flip_rate": 0.0,
+    "q75_fixed_model_compression_flip_rate": 0.005,
+    "matched_retraining_prediction_flip_rate": 0.005,
+    "matched_balanced_accuracy_delta": 0.004999999999999893
+  },
+  "resnet_rbf": {
+    "q90_fixed_model_compression_flip_rate": 0.045,
+    "q75_fixed_model_compression_flip_rate": 0.06,
+    "matched_retraining_prediction_flip_rate": 0.055,
+    "matched_balanced_accuracy_delta": 0.015000000000000013
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "fits": 6,
+  "evaluation_conditions": 12,
+  "prediction_rows": 2400,
+  "all_saved_metrics_recomputed": true,
+  "split_status": "verified_experimental",
+  "source_overlap": 0,
+  "byte_hash_overlap": 0,
+  "decoded_rgb_overlap": 0,
+  "original_presync_files_checked": 1417,
+  "existing_results_datasets_models_preserved": true,
+  "all_replacement_image_hashes_unchanged": true,
+  "metrics_predictions_and_membership_unchanged_by_publication": true,
+  "upstream_readme_content_preserved": true,
+  "tests": {
+    "passed": 48,
+    "failed": 0,
+    "runtime_seconds": 26.68
+  },
+  "training_repeated": false,
+  "independent_test_evaluated": false
+}

@@ -20,3 +20,8 @@ __pycache__/
 *.npy
 *.npz
 .DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key

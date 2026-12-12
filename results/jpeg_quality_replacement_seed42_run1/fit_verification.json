@@ -1,0 +1,50 @@
+{
+  "pixel_baseline/q90": {
+    "samples": 800,
+    "features": 12288,
+    "components": 100,
+    "kernel": "linear",
+    "C": 1.0,
+    "gamma": "scale"
+  },
+  "pixel_baseline/q75": {
+    "samples": 800,
+    "features": 12288,
+    "components": 100,
+    "kernel": "linear",
+    "C": 1.0,
+    "gamma": "scale"
+  },
+  "pixel_rbf/q90": {
+    "samples": 800,
+    "features": 12288,
+    "components": 50,
+    "kernel": "rbf",
+    "C": 1.0,
+    "gamma": 0.001
+  },
+  "pixel_rbf/q75": {
+    "samples": 800,
+    "features": 12288,
+    "components": 50,
+    "kernel": "rbf",
+    "C": 1.0,
+    "gamma": 0.001
+  },
+  "resnet_rbf/q90": {
+    "samples": 800,
+    "features": 2048,
+    "components": null,
+    "kernel": "rbf",
+    "C": 1.0,
+    "gamma": "scale"
+  },
+  "resnet_rbf/q75": {
+    "samples": 800,
+    "features": 2048,
+    "components": null,
+    "kernel": "rbf",
+    "C": 1.0,
+    "gamma": "scale"
+  }
+}

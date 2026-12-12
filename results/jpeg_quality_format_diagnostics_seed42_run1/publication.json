@@ -1,0 +1,13 @@
+{
+  "scope": "Portable publication of completed records; numerical metrics, predictions and split membership unchanged.",
+  "normalization": "Machine-specific paths and hostnames removed from documentation, training log and test reports. Exact originals retained locally outside Git.",
+  "original_artifact_audit_sha256": "0d05334a569f910a8170683f83a8b398f850a43790f11dfbd33de9d8ce139386",
+  "published_artifact_audit_sha256": "686b169228a880b2b31c95e9183ed889d02403eaeddd4ae23b5271b40a5554e6",
+  "historical_reproduction_records": "Original recorded audit hashes describe pre-publication inputs; publication hashes describe the normalized files.",
+  "modified_files": {
+    "results/jpeg_quality_format_diagnostics_seed42_run1/tests.xml": {
+      "original_sha256": "54fc5997805acca66064156172d0281f6717554faff8757b95e36f7dcebbd361",
+      "published_sha256": "64ec5aa8c93a399fd4a3421a05b86b1097158fa676c3478417c63ab39162f447"
+    }
+  }
+}

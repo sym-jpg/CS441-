@@ -1,0 +1,19 @@
+Fitting pixel_baseline Q90
+Finished pixel_baseline Q90: features=31.72s fit=2.82s
+Fitting pixel_baseline Q75
+Finished pixel_baseline Q75: features=30.39s fit=3.22s
+Fitting pixel_rbf Q90
+Finished pixel_rbf Q90: features=0.08s fit=0.56s
+Fitting pixel_rbf Q75
+Finished pixel_rbf Q75: features=0.09s fit=0.53s
+Fitting resnet_rbf Q90
+Finished resnet_rbf Q90: features=45.04s fit=0.25s
+Fitting resnet_rbf Q75
+Finished resnet_rbf Q75: features=39.24s fit=0.23s
+Evaluating pixel_baseline on paired Q90/Q75 validation views
+.\.venv-format\Lib\site-packages\PIL\Image.py:3452: DecompressionBombWarning: Image size (110496606 pixels) exceeds limit of 89478485 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+Evaluating pixel_rbf on paired Q90/Q75 validation views
+Evaluating resnet_rbf on paired Q90/Q75 validation views
+.\.venv-format\Lib\site-packages\PIL\Image.py:3452: DecompressionBombWarning: Image size (110496606 pixels) exceeds limit of 89478485 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
