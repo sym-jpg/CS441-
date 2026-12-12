@@ -20,3 +20,5 @@ __pycache__/
 *.npy
 *.npz
 .DS_Store
+/APP/frontend/node_modules/
+/APP/frontend/dist/

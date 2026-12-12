@@ -1,0 +1,6 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.9,<1
+
+# Keep aligned with clip_baseline/requirements.txt for identical inference.
+-r ../../clip_baseline/requirements.txt
