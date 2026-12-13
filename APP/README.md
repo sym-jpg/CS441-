@@ -1,19 +1,26 @@
 # Artwork Classifier Web App
 
-一个简单的 Vue + FastAPI 图片识别网页。前端上传图片，后端返回 AI 分数和二分类判断。
+The Vue frontend uploads an illustration to a FastAPI backend. The backend
+returns an AI score and a binary prediction for the image.
 
-## 启动
+## Start the app
 
-需要 Python 3.10+、Node.js 18+。在仓库根目录打开两个终端：
+Use Python 3.10 or later and Node.js 18 or later. Open two PowerShell
+terminals at the repository root. In the first terminal, set up the backend
+and start Uvicorn.
 
 ```powershell
 python -m venv .venv-app
-\.venv-app\Scripts\Activate.ps1
+.\.venv-app\Scripts\Activate.ps1
 python -m pip install -r APP/backend/requirements.txt
 python -m uvicorn main:app --app-dir APP/backend --reload
 ```
 
-应用自带最终冻结版 CLIP logistic 分类头参数。首次运行时，如果 CLIP 主干权重还没有缓存，CLIP 会下载预训练权重。然后在另一个终端启动前端：
+The app loads the bundled logistic regression head on top of a frozen CLIP
+encoder. On first use, CLIP downloads the pretrained backbone weights if
+they are missing from the cache.
+
+Start the frontend in the second terminal.
 
 ```powershell
 cd APP/frontend
@@ -21,17 +28,24 @@ npm install
 npm run dev
 ```
 
-打开 Vite 显示的本地地址（通常是 `http://localhost:5173`）。接受 JPEG、PNG、WebP、AVIF，单张图片最多 10 MB。
+Open the local URL printed by Vite, usually `http://localhost:5173`.
+The app accepts JPEG, PNG, WebP and AVIF images up to 10 MB each.
 
-## 更换模型
+## Switch models
 
-后端模型适配器位于 `backend/predictor.py`。服务通过 `predict(image_bytes)` 接收图片字节，并返回固定结构：
+The bundled demo head differs from the frozen logistic head in the
+[final report](../results/clip_replacement_seed42/README.md). To use the
+report model, run the following in the backend terminal from the repository
+root before starting Uvicorn. Update the run directory for a reproduced run.
 
-```json
-{"label": 1, "class": "ai", "ai_score": 0.87}
+```powershell
+$env:MODEL_PATH = (Resolve-Path 'outputs/clip_replacement_seed42/frozen_logistic/model.json').Path
 ```
 
-更换模型时可实现同样接口，然后在 `backend/main.py` 的 lifespan 中替换预测器。更新 logistic 参数时，可替换 `backend/models/clip_logistic.json`，也可设置 `MODEL_PATH` 指向另一个模型 JSON；设备和 CLIP 权重缓存目录分别由 `MODEL_DEVICE`（`auto`、`cpu` 或 `cuda`）和 `CLIP_CACHE_DIR` 设置。
+The current adapter accepts frozen CLIP logistic JSON files only. To change
+the head, replace `backend/models/clip_logistic.json` or set `MODEL_PATH`.
+Set `MODEL_DEVICE` to `auto`, `cpu` or `cuda`. Set `CLIP_CACHE_DIR` to
+choose the backbone cache directory.
 
 ```powershell
 $env:MODEL_PATH = "D:\path\to\model.json"
@@ -40,4 +54,17 @@ $env:MODEL_DEVICE = "cpu"
 python -m uvicorn main:app --app-dir APP/backend --reload
 ```
 
-前端只依赖 `POST /api/predict` 的固定图片上传字段 `image` 和上述 JSON 返回结构。`GET /api/health` 用于检查服务状态。
+## API and model adapter
+
+The frontend sends the file in the `image` field of `POST /api/predict`.
+The adapter in [backend/predictor.py](backend/predictor.py) accepts raw
+image bytes through `predict(image_bytes)` and returns a response like this.
+
+```json
+{"label": 1, "class": "ai", "ai_score": 0.87}
+```
+
+To support a different model architecture, implement the same interface and
+load the new predictor in the `lifespan` function in
+[backend/main.py](backend/main.py). Keep the upload field and JSON response
+structure unchanged. Use `GET /api/health` to check the service status.

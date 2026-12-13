@@ -1,0 +1,149 @@
+{
+  "dataset": {
+    "original_format_counts": {
+      "train": {
+        "JPEG": {
+          "real": 298,
+          "inpainting": 0,
+          "text2image": 0
+        },
+        "PNG": {
+          "real": 102,
+          "inpainting": 0,
+          "text2image": 400
+        }
+      },
+      "validation": {
+        "JPEG": {
+          "real": 75,
+          "inpainting": 0,
+          "text2image": 0
+        },
+        "PNG": {
+          "real": 25,
+          "inpainting": 0,
+          "text2image": 100
+        }
+      }
+    },
+    "aspect_counts": {
+      "train": {
+        "landscape": {
+          "real": 102,
+          "inpainting": 0,
+          "text2image": 49
+        },
+        "portrait": {
+          "real": 255,
+          "inpainting": 0,
+          "text2image": 146
+        },
+        "square": {
+          "real": 43,
+          "inpainting": 0,
+          "text2image": 205
+        }
+      },
+      "validation": {
+        "landscape": {
+          "real": 29,
+          "inpainting": 0,
+          "text2image": 12
+        },
+        "portrait": {
+          "real": 58,
+          "inpainting": 0,
+          "text2image": 38
+        },
+        "square": {
+          "real": 13,
+          "inpainting": 0,
+          "text2image": 50
+        }
+      }
+    },
+    "format_only_reference": {
+      "train_ai_frequency_by_format": {
+        "JPEG": 0.0,
+        "PNG": 0.796812749003984
+      },
+      "validation": {
+        "count": 200,
+        "human_count": 100,
+        "ai_count": 100,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.875,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8888888888888888,
+        "human_fpr": 0.25,
+        "roc_auc": 0.875,
+        "confusion_matrix": [
+          [
+            75,
+            25
+          ],
+          [
+            0,
+            100
+          ]
+        ],
+        "confusion_matrix_order": [
+          "Human",
+          "AI"
+        ],
+        "ai_subtypes": {
+          "text2image": {
+            "count": 100,
+            "recall": 1.0
+          }
+        }
+      }
+    }
+  },
+  "training_balance": {
+    "stratified_by": "aspect",
+    "category_shares": {
+      "real": 0.5,
+      "text2image": 0.5
+    },
+    "counts": {
+      "landscape": {
+        "real": 102,
+        "inpainting": 0,
+        "text2image": 49
+      },
+      "portrait": {
+        "real": 255,
+        "inpainting": 0,
+        "text2image": 146
+      },
+      "square": {
+        "real": 43,
+        "inpainting": 0,
+        "text2image": 205
+      }
+    },
+    "target_stratum_shares": {
+      "landscape": 0.2058823529411765,
+      "portrait": 0.6134453781512605,
+      "square": 0.18067226890756302
+    },
+    "matched_strata_weight_share": 1.0,
+    "fit_images": 800,
+    "zero_weight_images": 0,
+    "fit_original_format_counts": {
+      "JPEG": {
+        "real": 298,
+        "inpainting": 0,
+        "text2image": 0
+      },
+      "PNG": {
+        "real": 102,
+        "inpainting": 0,
+        "text2image": 400
+      }
+    },
+    "effective_sample_size": 639.7725087251761
+  }
+}

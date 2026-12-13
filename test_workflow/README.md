@@ -20,12 +20,36 @@ folders are allowed.
 
 ```text
 data/raw/independent_test/
-  AI/          # label 1
-  inpainting/  # label 1
-  real/        # label 0
+  AI/          # label 1, 100 images
+  real/        # label 0, 100 images
 ```
 
-The runner also supports the original two-folder layout with `AI/` and `real/`.
+The final report uses the two folders above. The runner also includes
+`inpainting/` as label 1 if present. The earlier test used 87 AI, 13
+inpainting and 100 real images. Keep that collection separate.
+
+## Evaluate the final report CLIP models
+
+From the repository root, use the three saved models from the
+[revised run](../results/clip_replacement_seed42/README.md#files-and-reproduction).
+The example assumes the original local run name. If you reproduced the run,
+change `$run` to its output directory. Choose a fresh evaluation directory.
+
+```powershell
+$run = 'outputs/clip_replacement_seed42'
+python -m test_workflow `
+  --test-dir data/raw/independent_test `
+  --output outputs/clip_replacement_recheck `
+  --device cpu --batch-size 8 `
+  --model "frozen_logistic=clip_json=$run/frozen_logistic/model.json" `
+  --model "last_logistic=clip_checkpoint=$run/last_logistic/last.pt" `
+  --model "last_svm=clip_svm=$run/last_svm/model.joblib" `
+  --clip-svm-checkpoint "last_svm=$run/last_logistic/last.pt"
+```
+
+This produces 3,000 test predictions across five views. The [three revised
+baselines](../results/baselines_replacement_seed42/README.md) were evaluated
+separately on the same images using the canonical view only.
 
 ## Model formats
 
@@ -42,6 +66,9 @@ The SVM runner verifies the exact checkpoint hash saved with the head. Pair
 each `clip_svm` name with its own checkpoint and load only trusted joblib files.
 
 ## Compare the five models
+
+This example uses the **original** models. To reproduce the historical
+scores, supply the original three-folder collection at the test path.
 
 Run from the repository root. This example compares all three CLIP models and
 the two CLIP-aligned RBF SVMs. The two fine-tuned heads share the reproduced

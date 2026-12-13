@@ -1,0 +1,30 @@
+{
+  "seed": 42,
+  "epochs": 5,
+  "batch_size": 8,
+  "mode": "last-block",
+  "block_lr": 1e-05,
+  "head_lr": 0.001,
+  "weight_decay": 0.01,
+  "device_used": "cpu",
+  "precision": "float32",
+  "training_views": [
+    "canonical",
+    "jpeg70",
+    "center_crop",
+    "jpeg_history"
+  ],
+  "split_sha256": "9fc94cc268dc944e25b65f83074112d9b90915055aac41c479a3aba817d0ff5e",
+  "manifest_sha256": "45184886b27aa2939c386963c7e630f774404bafcb4545b1c8cf2553937f0dd6",
+  "checkpoint_selection": "fixed final epoch",
+  "versions": {
+    "torch": "2.14.1",
+    "torchvision": "0.29.2",
+    "numpy": "2.4.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.8.0",
+    "Pillow": "12.2.0",
+    "clip": "1.0"
+  },
+  "max_abs_frozen_embedding_error": 0.0
+}

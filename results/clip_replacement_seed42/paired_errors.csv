@@ -1,0 +1,7 @@
+split,first,second,corrected_by_second,new_errors,both_wrong,both_correct
+validation,frozen_logistic,last_logistic,11,1,4,184
+validation,frozen_logistic,last_svm,11,1,4,184
+validation,last_logistic,last_svm,0,0,5,195
+independent_test,frozen_logistic,last_logistic,17,17,39,127
+independent_test,frozen_logistic,last_svm,17,17,39,127
+independent_test,last_logistic,last_svm,0,0,56,144

@@ -1,13 +1,47 @@
 # AI Artwork Classifier
 
-The classifier assigns label 0 to human artwork and label 1 to AI artwork,
-including inpainting. The project compares pixel PCA/SVM, frozen ResNet50, and
-CLIP methods on the official AniPrO split. A separate team-collected set of 200
-images is used for the [five-model independent test](#independent-test-results).
+The classifier assigns label 0 to human artwork and label 1 to AI artwork.
+
+## Final report results
+
+The revised experiment uses 500 human and 500 text-to-image illustrations
+with no inpainting in training or validation. All six models share the
+[800/200 split](results/clip_replacement_seed42/split_seed42.csv) and the
+same [200 independent test images](results/clip_replacement_seed42/test_verification.csv).
+Use the `canonical` view (JPEG Q90) for the report comparison.
+
+Only the validation accuracy column uses the validation set. The remaining
+metrics use the current test set of 100 AI and 100 human images.
+
+| Model | Validation accuracy | Test accuracy | AI precision | AI recall | AI F1 | Human FPR | ROC-AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PCA100 + linear SVM | 66.0% | 49.5% | 49.5% | 47.0% | 48.2% | 48.0% | 0.5015 |
+| PCA50 + RBF SVM | 66.5% | 53.0% | 53.1% | 51.0% | 52.0% | 45.0% | 0.5707 |
+| ResNet50 + RBF SVM | 87.0% | 54.0% | 59.5% | 25.0% | 35.2% | 17.0% | 0.6371 |
+| Frozen CLIP + logistic regression | 92.5% | 72.0% | 80.6% | 58.0% | 67.4% | 14.0% | 0.8162 |
+| Last-block CLIP + logistic head | 97.5% | 72.0% | 92.3% | 48.0% | 63.2% | 4.0% | 0.8364 |
+| Last-block CLIP + linear SVM | 97.5% | 72.0% | 92.3% | 48.0% | 63.2% | 4.0% | 0.8534 |
+
+Fine-tuning improved validation accuracy by five percentage points. On the
+independent test, each tuned model flagged 10 fewer human images and missed
+10 more AI images than frozen CLIP. The two tuned heads made identical
+binary decisions at their fixed thresholds, despite ranking images differently.
+
+| Models | Code | Metrics | Per-image results |
+| --- | --- | --- | --- |
+| Pixel PCA with linear or RBF SVM, ResNet50 with RBF SVM | [Feature extraction and fitting](artwork_classifier_refactor_clip_aligned/train.py) | [Comparison](results/baselines_replacement_seed42/comparison.csv) | [Predictions](results/baselines_replacement_seed42/predictions.csv) |
+| Frozen CLIP, last-block CLIP with logistic and SVM heads | [Training and evaluation](experiments/clip_replacement.py) | [Comparison](results/clip_replacement_seed42/comparison.csv) | [Predictions](results/clip_replacement_seed42/predictions.csv) |
+
+See the [baseline run notes](results/baselines_replacement_seed42/README.md)
+and [CLIP run notes](results/clip_replacement_seed42/README.md) for settings,
+input files and checks. The [test workflow](test_workflow/README.md#evaluate-the-final-report-clip-models)
+can reload the three local CLIP models from `outputs/`.
+The original study below used inpainting and
+an earlier version of the [independent test](#independent-test-results).
 
 ## Official dataset and provenance
 
-The existing filtered dataset contains 1,000 images: 500 real, 250 inpainting,
+The original filtered dataset contains 1,000 images: 500 real, 250 inpainting,
 and 250 text2image. Original images were never modified or duplicated. The manifest
 records relative paths, stable sample IDs, binary labels, original categories,
 filename-inferred generators, SHA-256 hashes, dimensions, color modes, source IDs,
@@ -241,6 +275,10 @@ frozen encoder to 76.50% with last-block fine-tuning. Fine-tuning corrected
 
 ## Independent test results
 
+**Historical five-model comparison.** This run used an earlier test collection.
+For the revised training split and the current test collection, see
+[Final report results](#final-report-results).
+
 The team collected 200 images for a separate test set under
 `data/raw/independent_test/`. The folder determines the binary label. The
 `real/` folder contains 100 human images (label 0). The `AI/` and
@@ -424,8 +462,9 @@ achieved 87.5% accuracy. The Q90-trained ResNet correctly classified 24 of 25
 originally PNG human images (96%) at Q90. Q90-trained model prediction flip
 rates under Q75 validation were 0%, 0%, and 4.5%, respectively. These findings
 provide evidence against a simple format-only classification explanation,
-but do not establish that format bias has been eliminated. Independent-test
-evaluation of these six models has not yet been completed.
+but do not establish that format bias has been eliminated. These six Q90/Q75
+fits were evaluated on validation only. The [final report](#final-report-results)
+uses separate Q90 baseline fits on the same split for validation and testing.
 
 See the [experiment settings and reproduction commands](experiments/JPEG_QUALITY.md),
 [all twelve validation conditions](results/jpeg_quality_replacement_seed42_run1/README.md),

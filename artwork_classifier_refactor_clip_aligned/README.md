@@ -1,6 +1,11 @@
 # CLIP-aligned legacy training
 
-See [validation results](RESULTS.md) for the completed run's metrics,
+For the final report, see the [revised baseline results](../results/baselines_replacement_seed42/README.md).
+That run reused this module's feature extraction and fitting functions with
+the revised 800/200 split and a separate 200-image test set.
+
+The command below uses the original official split with inpainting.
+See [validation results](RESULTS.md) for that run's metrics,
 preprocessing sensitivity, comparison context, and limitations.
 
 This folder is the first of two separate workflows. It retrains the legacy

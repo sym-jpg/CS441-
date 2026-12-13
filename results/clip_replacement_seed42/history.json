@@ -1,0 +1,27 @@
+[
+  {
+    "epoch": 1,
+    "train_weighted_bce": 0.3678676219470799,
+    "seconds": 35.36654439999256
+  },
+  {
+    "epoch": 2,
+    "train_weighted_bce": 0.08368778219213709,
+    "seconds": 34.96682890001102
+  },
+  {
+    "epoch": 3,
+    "train_weighted_bce": 0.0186620603420306,
+    "seconds": 34.30436909999116
+  },
+  {
+    "epoch": 4,
+    "train_weighted_bce": 0.008478328994824551,
+    "seconds": 36.101597000000766
+  },
+  {
+    "epoch": 5,
+    "train_weighted_bce": 0.00589113255351549,
+    "seconds": 34.69469769997522
+  }
+]

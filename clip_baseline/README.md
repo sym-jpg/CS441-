@@ -1,4 +1,26 @@
-# AI Artwork Classifier — completed CLIP baseline
+# CLIP artwork classification
+
+## Final report experiment
+
+The [revised experiment](../results/clip_replacement_seed42/README.md) uses
+500 human and 500 text-to-image illustrations. Its 800 training and 200
+validation images exclude inpainting. The independent test uses 100 images
+from each of `AI/` and `real/`.
+
+| CLIP model | Validation accuracy | Test accuracy | Test AI recall | Test human FPR | Test ROC-AUC |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Frozen + logistic | 92.5% | 72.0% | 58% | 14% | 0.8162 |
+| Last block + logistic | 97.5% | 72.0% | 48% | 4% | 0.8364 |
+| Last block + linear SVM | 97.5% | 72.0% | 48% | 4% | 0.8534 |
+
+Use the [revised run instructions](../results/clip_replacement_seed42/README.md#files-and-reproduction)
+to train the models. The SVM uses the encoder from the fifth epoch of
+last-block logistic training. See the [six-model comparison](../README.md#final-report-results)
+for the pixel and ResNet50 baselines.
+
+## Original experiment with inpainting
+
+The remaining sections describe the original official split, commands and results.
 
 A frozen OpenAI CLIP ViT-B/32 image encoder and a logistic regression head achieved
 **75.50% accuracy and balanced accuracy** and **0.8150 AUROC** on 200 official
@@ -308,6 +330,8 @@ predicted labels for the five validation views. The model records the checkpoint
 hash and checks it at prediction time. Load only trusted joblib files.
 
 ## Independent test results
+
+This historical table uses the earlier three-folder test collection.
 
 All three CLIP models scored the same 200 team-collected images. The test set
 contains 100 human images, 87 images from the `AI/` folder, and 13 inpainting

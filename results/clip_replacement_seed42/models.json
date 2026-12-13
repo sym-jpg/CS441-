@@ -1,0 +1,5 @@
+{
+  "outputs/clip_replacement_seed42/last_logistic/last.pt": "ca1149ec3e0ab8ce36c186e3de597c12bc6a3c5e5d98e767e77aa369acb05ab4",
+  "outputs/clip_replacement_seed42/frozen_logistic/model.json": "23d743d70b03e9e108d830015c032c82eb5d2bc277da69c24bc8ef8c632563b7",
+  "outputs/clip_replacement_seed42/last_svm/model.joblib": "0a677eb655ab82ae0fa2d3565cc0ccd7dc0c3d55bced69edcccce99a7bb75344"
+}
