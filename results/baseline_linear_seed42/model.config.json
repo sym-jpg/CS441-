@@ -1,0 +1,31 @@
+{
+  "smoke_test": false,
+  "image_size": 64,
+  "seed": 42,
+  "components": 100,
+  "kernel": "linear",
+  "C": 1.0,
+  "gamma": "scale",
+  "train_count": 800,
+  "validation_count": 200,
+  "manifest_sha256": "1c5b346917906b0e85d2ada8de7290ba64707a9dab09e22eb2cdc879d36c5da5",
+  "split_sha256": "1561bc694fda15cec1269e780bf3de4f29b2880fb036ed6bab4fad055919b76f",
+  "python": "3.12.10",
+  "sklearn": "1.9.1",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "Pillow": "12.3.0",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  },
+  "started_at_utc": "2026-11-23T18:56:10.326535+00:00",
+  "manifest_path": "data/manifests/dataset.csv",
+  "split_path": "data/splits/official_seed42.csv",
+  "split_status": "official",
+  "pca_solver": "randomized",
+  "pca_whiten": false,
+  "positive_label": 1,
+  "decision_threshold": 0.0,
+  "preprocessing": "EXIF orientation; alpha on white; RGB; stretch 64x64 Lanczos; float32 /255"
+}

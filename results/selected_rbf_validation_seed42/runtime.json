@@ -1,0 +1,12 @@
+{
+  "train_integrity_checks_seconds": 5.019710699969437,
+  "validation_integrity_checks_seconds": 1.304855199996382,
+  "pixel_training_preprocessing_seconds": 42.23333510005614,
+  "pixel_validation_preprocessing_seconds": 22.976657899969723,
+  "validation_embedding_extraction_process_seconds": 24.712566800008062,
+  "fit_seconds": {
+    "pixel_rbf": 0.34654220001539215,
+    "resnet_rbf": 0.28717059997143224
+  },
+  "total_wall_seconds": 119.35868799994932
+}

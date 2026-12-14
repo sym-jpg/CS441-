@@ -1,0 +1,49 @@
+Verifying image hashes and split integrity...
+Preprocessing 800 training images...
+D:\UIUC\CS441\project\CS441-\.venv\Lib\site-packages\PIL\Image.py:3578: DecompressionBombWarning: Image size (110496606 pixels) exceeds limit of 89478485 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+Fitting PCA (100 components) and linear SVM...
+Preprocessing and evaluating 200 validation images...
+{
+  "accuracy": 0.485,
+  "balanced_accuracy": 0.485,
+  "precision": 0.48484848484848486,
+  "recall": 0.48,
+  "f1": 0.4824120603015075,
+  "human_fpr": 0.51,
+  "roc_auc": 0.48950000000000005,
+  "confusion_matrix": [
+    [
+      49,
+      51
+    ],
+    [
+      52,
+      48
+    ]
+  ],
+  "confusion_matrix_order": [
+    "Human",
+    "AI"
+  ],
+  "ai_subtypes": {
+    "inpainting": {
+      "count": 50,
+      "recall": 0.36
+    },
+    "text2image": {
+      "count": 50,
+      "recall": 0.6
+    }
+  }
+}
+{
+  "integrity_checks_seconds": 6.8218161999830045,
+  "training_preprocessing_seconds": 43.72703599999659,
+  "fit_seconds": 2.3087040999671444,
+  "validation_preprocessing_seconds": 11.412574399961159,
+  "prediction_and_metrics_seconds": 0.0969654000364244,
+  "save_artifacts_seconds": 0.008520400035195053,
+  "total_wall_seconds": 64.426755100023
+}
+Saved D:\UIUC\CS441\project\CS441-\outputs\baseline_linear_seed42\model.joblib

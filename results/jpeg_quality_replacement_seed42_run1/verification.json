@@ -1,0 +1,17 @@
+{
+  "validation_ids_identical_all_12_conditions": true,
+  "prediction_records": 2400,
+  "saved_metrics_recomputed_exactly": true,
+  "source_overlap": 0,
+  "file_hash_overlap": 0,
+  "decoded_rgb_overlap": 0,
+  "experimental_split_status": "verified_experimental",
+  "all_1000_image_hashes_unchanged": true,
+  "reducers_fit_on_800_training_images_only": true,
+  "preexisting_files_verified": 1417,
+  "previous_artifacts_unchanged_since_sync": true,
+  "independent_test_used": false,
+  "extra_tuning": false,
+  "source_snapshot_verified": true,
+  "total_runtime_seconds": 203.92739769999753
+}

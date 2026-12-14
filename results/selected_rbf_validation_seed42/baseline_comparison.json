@@ -1,0 +1,76 @@
+{
+  "pixel_rbf": {
+    "accuracy": {
+      "baseline": 0.485,
+      "selected": 0.58,
+      "delta": 0.09499999999999997
+    },
+    "balanced_accuracy": {
+      "baseline": 0.485,
+      "selected": 0.5800000000000001,
+      "delta": 0.09500000000000008
+    },
+    "precision": {
+      "baseline": 0.48484848484848486,
+      "selected": 0.5851063829787234,
+      "delta": 0.10025789813023855
+    },
+    "recall": {
+      "baseline": 0.48,
+      "selected": 0.55,
+      "delta": 0.07000000000000006
+    },
+    "f1": {
+      "baseline": 0.4824120603015075,
+      "selected": 0.5670103092783505,
+      "delta": 0.08459824897684298
+    },
+    "roc_auc": {
+      "baseline": 0.48950000000000005,
+      "selected": 0.6442,
+      "delta": 0.15469999999999995
+    },
+    "human_fpr": {
+      "baseline": 0.51,
+      "selected": 0.39,
+      "delta": -0.12
+    }
+  },
+  "resnet_rbf": {
+    "accuracy": {
+      "baseline": 0.485,
+      "selected": 0.71,
+      "delta": 0.22499999999999998
+    },
+    "balanced_accuracy": {
+      "baseline": 0.485,
+      "selected": 0.71,
+      "delta": 0.22499999999999998
+    },
+    "precision": {
+      "baseline": 0.48484848484848486,
+      "selected": 0.8,
+      "delta": 0.3151515151515152
+    },
+    "recall": {
+      "baseline": 0.48,
+      "selected": 0.56,
+      "delta": 0.08000000000000007
+    },
+    "f1": {
+      "baseline": 0.4824120603015075,
+      "selected": 0.6588235294117647,
+      "delta": 0.17641146911025718
+    },
+    "roc_auc": {
+      "baseline": 0.48950000000000005,
+      "selected": 0.786,
+      "delta": 0.2965
+    },
+    "human_fpr": {
+      "baseline": 0.51,
+      "selected": 0.14,
+      "delta": -0.37
+    }
+  }
+}

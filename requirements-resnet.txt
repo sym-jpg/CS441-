@@ -1,0 +1,6 @@
+# Optional extractor environment: Python 3.9; separate from the sklearn environment.
+# Install CUDA wheels with --extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1+cu121
+torchvision==0.20.1+cu121
+numpy==1.21.5
+Pillow==11.3.0

@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "prediction_rows": 200,
+  "training_rows": 800,
+  "source_id_overlap": [],
+  "approved_membership_unchanged": true,
+  "metrics_recomputed_from_saved_predictions_match": true,
+  "saved_model_config_verified": true,
+  "saved_model_single_image_label_matches": true,
+  "single_vs_batch_score_absolute_difference": 1.8977463867031474e-06,
+  "score_check_absolute_tolerance": 1e-05,
+  "original_provenance_evidence_hashes_match": true,
+  "output_sha256": {
+    "model.config.json": "8a371c471345a2b4668e5e7e50f68f61779fdfcae22dbeb6bbdc1743aad298d2",
+    "model.joblib": "f44b2ef875adc094afe450bca542b7deeb8a34e6495dba2325abe20d7811b8f3",
+    "model.metrics.json": "7a5b28c80541ce78d21abbe096e5d04421d22721da05f0d8d9e22dd9747c4f51",
+    "model.predictions.csv": "0509ce0a4a51ff7781513428d4b331da2b33fc35fdc103143ba12de4eb3c68e5",
+    "model.runtime.json": "e2b3866292bfacc79af0c594afdaf3c0cdd8bb8cd5a4ea54df10a28968c61311",
+    "model.verification.json": "a8dd4aeb2126a56ff545fb3ff64d9b9d33f4d027ad3525e6d7e6ff3187dbe226",
+    "training.log": "ebf307635e04011627d30b51c1e1bc6cf92d47313f0bc567df202800f9e8e75d"
+  }
+}

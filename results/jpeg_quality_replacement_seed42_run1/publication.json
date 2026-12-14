@@ -1,0 +1,21 @@
+{
+  "scope": "Portable publication of completed records; numerical metrics, predictions and split membership unchanged.",
+  "normalization": "Machine-specific paths and hostnames removed from documentation, training log and test reports. Exact originals retained locally outside Git.",
+  "original_artifact_audit_sha256": "915f06cdfda89e0b18d8e38e0b61ba14056c8129af8020ac8ded547691cd3f53",
+  "published_artifact_audit_sha256": "111f036a091dbd9f52ae97c59a50939c12b2bc6df4c0f4b47c4e5bebdecb9ab1",
+  "historical_reproduction_records": "Original recorded audit hashes describe pre-publication inputs; publication hashes describe the normalized files.",
+  "modified_files": {
+    "results/jpeg_quality_replacement_seed42_run1/README.md": {
+      "original_sha256": "d7cf7c6ace7e2cf35eddbf2fa513240dc725a19bf659ca53f5444c2ddca2fb0e",
+      "published_sha256": "abc164b9d56099fad7f72c38dd490dcafc96eceda9716a001af325a8c085001d"
+    },
+    "results/jpeg_quality_replacement_seed42_run1/training.log": {
+      "original_sha256": "34da599a15002ba7cfb1beca00f70270cc7f786ab82a5711cec34759a4b6d3d6",
+      "published_sha256": "a3520a4e66eae91679ffe19a1cdf85c59237eaa54baee26e66fe5e8d7aba7cce"
+    },
+    "results/jpeg_quality_replacement_seed42_run1/tests.xml": {
+      "original_sha256": "0921e7db6a0a8bd0f10329f18c629c7c358790f2a9def37d9e812e64dbc8a3aa",
+      "published_sha256": "2eaba8d3030969344472067f7cc41190670643153294174d148cc3688fd1ad13"
+    }
+  }
+}

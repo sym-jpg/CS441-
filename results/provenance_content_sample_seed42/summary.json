@@ -1,0 +1,13 @@
+{
+  "revision": "6741e22575b54f951881161506c48cb3665135d5",
+  "sampling": "random.Random(42); category order real, inpainting, text2image; candidates sorted by local path; sample 5 per category",
+  "selected_count": 15,
+  "compared_count": 15,
+  "result_counts": {
+    "BYTE_IDENTICAL": 15
+  },
+  "archive_and_metadata_bytes_transferred": 9802033,
+  "full_archives_downloaded": 0,
+  "temporary_downloads_removed": true,
+  "issue": null
+}

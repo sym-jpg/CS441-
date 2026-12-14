@@ -1,0 +1,20 @@
+{
+  "command": [
+    ".venv-format/Scripts/python.exe",
+    "-m",
+    "experiments.diagnose_jpeg_formats",
+    "--output",
+    "results/jpeg_quality_format_diagnostics_seed42_run1"
+  ],
+  "base_commit": "34c67cb87141217c2c09faf99baef1496074d0a9",
+  "source_sha256": {
+    "experiments/diagnose_jpeg_formats.py": "173a27dfab5fb86f8742875301ac1f74b09e5440d07584666f973d76e86d102c",
+    "experiments/evaluate_jpeg_independent.py": "d855301d0c28bab562b9a5c28970ed0bf30d9004897f77fe18fe93800b705ee7",
+    "tests/test_format_diagnostics.py": "5a71e74b08f077998396f7b41515d4d646866e3817c6ae4fd517792398d2e7cf"
+  },
+  "training_artifact_audit_sha256": "915f06cdfda89e0b18d8e38e0b61ba14056c8129af8020ac8ded547691cd3f53",
+  "weighted_subgroup_metrics_match_all_12_overall_conditions": true,
+  "preserved_training_artifacts": 77,
+  "independent_evaluation_executed": false,
+  "new_image_models_fitted": 0
+}

@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "family": "pixel_rbf",
+    "seed": 42,
+    "n_jobs": 1,
+    "kernel": "rbf",
+    "C": 1,
+    "gamma": 0.001,
+    "components": 50,
+    "image_size": 64,
+    "representation": "normalized RGB pixels",
+    "scaling": "none beyond original /255 pixels",
+    "train_count": 800,
+    "validation_count": 200,
+    "manifest_path": "data/manifests/dataset.csv",
+    "split_path": "data/splits/official_seed42.csv",
+    "manifest_sha256": "1c5b346917906b0e85d2ada8de7290ba64707a9dab09e22eb2cdc879d36c5da5",
+    "split_sha256": "1561bc694fda15cec1269e780bf3de4f29b2880fb036ed6bab4fad055919b76f",
+    "split_status": "official",
+    "selection_source": "results/rbf_resnet_cv_seed42/selection.json",
+    "selection_sha256": "49fbe5fc9e78ffeaca3cb302a17bce447c7c26850fcd498861981a52b7a969ad",
+    "selection": "Fixed parameters specified by user; no new tuning",
+    "preprocessing": "Original EXIF/white alpha/RGB/64x64 Lanczos/float32 /255",
+    "inference_input": "12288 pixel features"
+  },
+  "metrics": {
+    "accuracy": 0.58,
+    "balanced_accuracy": 0.5800000000000001,
+    "precision": 0.5851063829787234,
+    "recall": 0.55,
+    "f1": 0.5670103092783505,
+    "human_fpr": 0.39,
+    "roc_auc": 0.6442,
+    "confusion_matrix": [
+      [
+        61,
+        39
+      ],
+      [
+        45,
+        55
+      ]
+    ],
+    "confusion_matrix_order": [
+      "Human",
+      "AI"
+    ],
+    "ai_subtypes": {
+      "inpainting": {
+        "count": 50,
+        "recall": 0.38
+      },
+      "text2image": {
+        "count": 50,
+        "recall": 0.72
+      }
+    }
+  },
+  "runtime": {
+    "fit_seconds": 0.34654220001539215,
+    "evaluation_seconds": 20.976846500008833,
+    "training_pixel_preprocessing_seconds": 42.23333510005614,
+    "training_embedding_cache_reused": false,
+    "validation_feature_preparation_seconds": 22.976657899969723
+  },
+  "verification": {
+    "fit_count": 800,
+    "transform_mean_matches_training_features": true,
+    "mean_max_absolute_error": 0.0,
+    "resolved_gamma": 0.001,
+    "fit_status": 0,
+    "validation_evaluations": 1,
+    "transform_unchanged_after_validation": true,
+    "both_models_fitted_before_loading_validation": true,
+    "source_overlap": {
+      "source_id": [],
+      "group_id": [],
+      "sha256": []
+    },
+    "all_partition_image_hashes_verified": true,
+    "independent_test_set_accessed": false
+  }
+}

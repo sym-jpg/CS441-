@@ -1,0 +1,24 @@
+{
+  "initial_validation_count": 201,
+  "initial_validation_categories": {
+    "real": 101,
+    "text2image": 100
+  },
+  "changed_image_assignments": 1,
+  "leakage_groups": 958,
+  "matches_jpeg_split": true,
+  "counts": {
+    "train/real": 400,
+    "validation/real": 100,
+    "train/AI_250NEW": 202,
+    "train/text2image": 198,
+    "validation/text2image": 52,
+    "validation/AI_250NEW": 48
+  },
+  "status": "experimental",
+  "seed": 42,
+  "method": "exact_group_assignments",
+  "manifest_sha256": "45184886b27aa2939c386963c7e630f774404bafcb4545b1c8cf2553937f0dd6",
+  "split_sha256": "9fc94cc268dc944e25b65f83074112d9b90915055aac41c479a3aba817d0ff5e",
+  "reference_sha256": "55da56976184bdf4005006049c5a5ac1a8c02dd797e4c5f36992ea8d9e86be10"
+}

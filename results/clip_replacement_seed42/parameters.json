@@ -1,0 +1,20 @@
+{
+  "total_parameters": 87849729,
+  "trainable_parameters": 7088385,
+  "trainable_names": [
+    "visual.transformer.resblocks.11.attn.in_proj_weight",
+    "visual.transformer.resblocks.11.attn.in_proj_bias",
+    "visual.transformer.resblocks.11.attn.out_proj.weight",
+    "visual.transformer.resblocks.11.attn.out_proj.bias",
+    "visual.transformer.resblocks.11.ln_1.weight",
+    "visual.transformer.resblocks.11.ln_1.bias",
+    "visual.transformer.resblocks.11.mlp.c_fc.weight",
+    "visual.transformer.resblocks.11.mlp.c_fc.bias",
+    "visual.transformer.resblocks.11.mlp.c_proj.weight",
+    "visual.transformer.resblocks.11.mlp.c_proj.bias",
+    "visual.transformer.resblocks.11.ln_2.weight",
+    "visual.transformer.resblocks.11.ln_2.bias",
+    "head.weight",
+    "head.bias"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "existing_sealed_artifacts_preserved": 77,
+  "trained_models_preserved": 6,
+  "original_formats_verified": 1000,
+  "subgroup_rows": 36,
+  "paired_rows": 24,
+  "overall_conditions": 12,
+  "original_manifest_sha256": "1c5b346917906b0e85d2ada8de7290ba64707a9dab09e22eb2cdc879d36c5da5",
+  "manifest_sha256": "55da56976184bdf4005006049c5a5ac1a8c02dd797e4c5f36992ea8d9e86be10",
+  "split_sha256": "9fc94cc268dc944e25b65f83074112d9b90915055aac41c479a3aba817d0ff5e",
+  "split_status": "verified_experimental",
+  "script_sha256": "173a27dfab5fb86f8742875301ac1f74b09e5440d07584666f973d76e86d102c",
+  "runtime_seconds": 20.58005960000446,
+  "models_retrained": false,
+  "checkpoints_downloaded": false,
+  "independent_test_evaluated": false,
+  "counts": {
+    "train/JPEG human": 298,
+    "validation/JPEG human": 75,
+    "validation/PNG human": 25,
+    "train/PNG human": 102,
+    "train/PNG AI": 400,
+    "validation/PNG AI": 100
+  }
+}

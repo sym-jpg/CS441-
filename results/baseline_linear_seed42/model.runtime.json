@@ -1,0 +1,9 @@
+{
+  "integrity_checks_seconds": 6.8218161999830045,
+  "training_preprocessing_seconds": 43.72703599999659,
+  "fit_seconds": 2.3087040999671444,
+  "validation_preprocessing_seconds": 11.412574399961159,
+  "prediction_and_metrics_seconds": 0.0969654000364244,
+  "save_artifacts_seconds": 0.008520400035195053,
+  "total_wall_seconds": 64.426755100023
+}

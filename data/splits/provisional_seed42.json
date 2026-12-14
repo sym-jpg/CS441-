@@ -1,0 +1,58 @@
+{
+  "dataset_revision": "6741e22575b54f951881161506c48cb3665135d5",
+  "mapping_method": "Exact category + original basename match after removing two four-digit local prefixes; ID from official path",
+  "mapped_images": 1000,
+  "unmapped_images": 0,
+  "ambiguous_images": 0,
+  "unique_source_ids": 958,
+  "group_size_counts": {
+    "1": 916,
+    "2": 42
+  },
+  "category_combinations": {
+    "inpainting": 250,
+    "real": 458,
+    "real+text2image": 42,
+    "text2image": 208
+  },
+  "previous_ungrouped_cross_partition_source_count": 10,
+  "new_cross_partition_source_count": 0,
+  "method": "StratifiedGroupKFold first fold (approximately 80/20)",
+  "seed": 42,
+  "status": "provisional",
+  "source_mapping_verified": true,
+  "counts": {
+    "train/inpainting": 200,
+    "validation/inpainting": 50,
+    "train/real": 400,
+    "validation/real": 100,
+    "train/text2image": 200,
+    "validation/text2image": 50
+  },
+  "source_group_counts": {
+    "train": 762,
+    "validation": 196
+  },
+  "evidence_sha256": {
+    "dataset-card.md": "a1dc3483fa7827ff530a130b1159e631ee8261ad6ece38f7437d4df805669b7d",
+    "filelists/inpainting_part001.zip.lst": "9883adb5ea0565efe71a22d0986b3a3787bceeaf3a9475fa3439599a72143c5a",
+    "filelists/inpainting_part002.zip.lst": "a26cf5fc937e17887389cc33c7313e86d2bbbd1af9859c8365ca40f0a07ba84f",
+    "filelists/inpainting_part003.zip.lst": "f0b1ecb8dc718b7b7e3019a6078a3ff8948f7d480b505e99a0fc6b890ebb9142",
+    "filelists/inpainting_part004.zip.lst": "8aef824abaeb7e977a2c2e967e07d4e5605c2b9dd99a9a39e2541adf52b6d513",
+    "filelists/inpainting_part005.zip.lst": "40fa2ca069c414d06010926cf79b237708c9f58d54d828450917fcd45900351d",
+    "filelists/real_part001.zip.lst": "321c1569f6eb4986cb1d1430d3884e4fb3b3b7d9956a1e964f26832cf632d101",
+    "filelists/real_part002.zip.lst": "cd71ec5923e359fa3712167587e1ff699d11285a815dfaa764f1b045c7d5b68c",
+    "filelists/real_part003.zip.lst": "6991703eb2268162885a55ae020558f00d9a5e903bc5369aa4046839527ba2ab",
+    "filelists/real_part004.zip.lst": "89b2bc7c759e2152c8ed70f0f7057f59695b2fb6cb5032917155114abd499b8e",
+    "filelists/real_part005.zip.lst": "5c12e2a693dcce4114b1f21756523b2a666abf1224f56db1aeb02e29ddd8b225",
+    "filelists/real_part006.zip.lst": "259aade1da36b206c18fa64ed47122d8b1cfe69646b51599c64c9c9a3507a181",
+    "filelists/text2image_part001.zip.lst": "4990ab7fd7aa5fd6f07582cdbe11349b26b1ad157890002dcf67b3d8c10fae9d",
+    "filelists/text2image_part002.zip.lst": "de596b834617d7250f28de4d72d13cfa3309a656c3ccb8c1153b1fa9bb8fda26",
+    "filelists/text2image_part003.zip.lst": "88e57cc11371099b17639dab5ed1b34588511cf9a5c2b2f4d80c8bc1efa790ea",
+    "filelists/text2image_part004.zip.lst": "989890685e5251c3c09b966ceb8ac916203fedc46a9d22e871d469758d959e28"
+  },
+  "provenance_confirmed": false,
+  "approval_note": "Filename source mapping verified; team approval of shared split and broader provenance still pending.",
+  "manifest_sha256": "1c5b346917906b0e85d2ada8de7290ba64707a9dab09e22eb2cdc879d36c5da5",
+  "split_sha256": "1561bc694fda15cec1269e780bf3de4f29b2880fb036ed6bab4fad055919b76f"
+}
